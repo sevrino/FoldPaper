@@ -1049,7 +1049,7 @@ index 3c1d3c873e857a16ed33dcd77ab937017256776c..7a37bb4acc355fdca8d352c51ac9e60a
      public ServerScoreboard(final MinecraftServer server) {
          this.server = server;
 diff --git a/net/minecraft/server/level/ChunkMap.java b/net/minecraft/server/level/ChunkMap.java
-index fd0b9f20fbdd523d51550fd6009b5011e6e7e6e6..6cd3b93e44eb9f9c77883c099a1cd0d51c90e599 100644
+index fd0b9f20fbdd523d51550fd6009b5011e6e7e6e6..29df31258330b03febfa8ec4837a6b54c1020b3f 100644
 --- a/net/minecraft/server/level/ChunkMap.java
 +++ b/net/minecraft/server/level/ChunkMap.java
 @@ -138,7 +138,21 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
@@ -1093,7 +1093,83 @@ index fd0b9f20fbdd523d51550fd6009b5011e6e7e6e6..6cd3b93e44eb9f9c77883c099a1cd0d5
                  trackedEntity.removePlayer(player);
              }
          }
-@@ -1154,7 +1168,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+@@ -1098,6 +1112,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+         try {
+             final ca.spottedleaf.moonrise.common.list.ReferenceList<net.minecraft.world.entity.Entity> trackerEntities = this.trackerEntities;
+             final Entity[] trackerEntitiesRaw = trackerEntities.getRawDataUnchecked();
++            if (this.tickTrackersShared(trackerEntitiesRaw, trackerEntities.size())) return; // Paper - region threading
+             for (int i = 0, len = trackerEntities.size(); i < len; ++i) {
+                 final Entity entity = trackerEntitiesRaw[i];
+                 final ChunkMap.TrackedEntity tracker = ((ca.spottedleaf.moonrise.patches.entity_tracker.EntityTrackerEntity)entity).moonrise$getTrackedEntity();
+@@ -1116,6 +1131,67 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+     }
+     // Paper end - optimise entity tracker
+ 
++    // Paper start - region threading
++    /**
++     * Same as the loop above, but shared between threads. What an entity sends only depends on itself, while showing it to or
++     * hiding it from players calls events, so that is done by the current thread, for one after another in the usual order.
++     *
++     * @return false if there are too few to be worth it, and nothing was done
++     */
++    private boolean tickTrackersShared(final Entity[] entities, final int count) {
++        if (!io.papermc.paper.worldthreading.WorldTickCoordinator.canShare(count)) {
++            return false;
++        }
++        final boolean[] watched = new boolean[count];
++        io.papermc.paper.worldthreading.WorldTickCoordinator.share(count, i -> {
++            final Entity entity = entities[i];
++            final ChunkMap.TrackedEntity tracker = ((ca.spottedleaf.moonrise.patches.entity_tracker.EntityTrackerEntity)entity).moonrise$getTrackedEntity();
++            if (tracker == null) {
++                return;
++            }
++            final ca.spottedleaf.moonrise.common.misc.NearbyPlayers.TrackedChunk nearby = ((ca.spottedleaf.moonrise.patches.chunk_system.entity.ChunkSystemEntity)entity).moonrise$getChunkData().nearbyPlayers;
++            if (tracker.moonrise$hasPlayers() || !tracker.serverEntity.canSendFromAnyThread()
++                || nearby != null && nearby.getPlayers(ca.spottedleaf.moonrise.common.misc.NearbyPlayers.NearbyMapType.VIEW_DISTANCE) != null) {
++                watched[i] = true;
++                return;
++            }
++            tracker.moonrise$tick(nearby); // no player to show it to or hide it from
++            if (((ca.spottedleaf.moonrise.patches.chunk_system.entity.ChunkSystemEntity)entity).moonrise$getChunkStatus().isOrAfter(FullChunkStatus.ENTITY_TICKING)) {
++                tracker.serverEntity.sendChanges();
++            }
++        });
++        final List<ServerEntity> send = new java.util.ArrayList<>();
++        for (int i = 0; i < count; ++i) {
++            if (!watched[i]) {
++                continue;
++            }
++            final Entity entity = entities[i];
++            if (entity == null) {
++                continue; // removed by an event
++            }
++            final ChunkMap.TrackedEntity tracker = ((ca.spottedleaf.moonrise.patches.entity_tracker.EntityTrackerEntity)entity).moonrise$getTrackedEntity();
++            if (tracker == null) {
++                continue;
++            }
++            tracker.moonrise$tick(((ca.spottedleaf.moonrise.patches.chunk_system.entity.ChunkSystemEntity)entity).moonrise$getChunkData().nearbyPlayers);
++            if (tracker.moonrise$hasPlayers()
++                || ((ca.spottedleaf.moonrise.patches.chunk_system.entity.ChunkSystemEntity)entity).moonrise$getChunkStatus().isOrAfter(FullChunkStatus.ENTITY_TICKING)) {
++                if (tracker.serverEntity.canSendFromAnyThread()) {
++                    send.add(tracker.serverEntity);
++                } else {
++                    tracker.serverEntity.sendChanges();
++                }
++            }
++        }
++        if (io.papermc.paper.worldthreading.WorldTickCoordinator.canShare(send.size())) {
++            io.papermc.paper.worldthreading.WorldTickCoordinator.share(send.size(), i -> send.get(i).sendChanges());
++        } else {
++            send.forEach(ServerEntity::sendChanges);
++        }
++        return true;
++    }
++    // Paper end - region threading
++
+     protected void tick() {
+         // Paper start - optimise entity tracker
+         if (true) {
+@@ -1154,7 +1230,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
      }
  
      public void sendToTrackingPlayers(final Entity entity, final Packet<? super ClientGamePacketListener> packet) {
@@ -1102,7 +1178,7 @@ index fd0b9f20fbdd523d51550fd6009b5011e6e7e6e6..6cd3b93e44eb9f9c77883c099a1cd0d5
          if (trackedEntity != null) {
              trackedEntity.sendToTrackingPlayers(packet);
          }
-@@ -1163,26 +1177,26 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+@@ -1163,26 +1239,26 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
      public void sendToTrackingPlayersFiltered(
          final Entity entity, final Packet<? super ClientGamePacketListener> packet, final Predicate<ServerPlayer> targetPredicate
      ) {
@@ -1134,7 +1210,7 @@ index fd0b9f20fbdd523d51550fd6009b5011e6e7e6e6..6cd3b93e44eb9f9c77883c099a1cd0d5
                  consumer.accept(entity.entity);
              }
 diff --git a/net/minecraft/server/level/ServerChunkCache.java b/net/minecraft/server/level/ServerChunkCache.java
-index ef53d4d17222a882dd3d33575096c864a0a00a06..2971fb9723cb9b2adff8e1f8e1d08c2fd8604d58 100644
+index ef53d4d17222a882dd3d33575096c864a0a00a06..e329e8adf6fc3abd2bcdf0ff14334b94f23d04cd 100644
 --- a/net/minecraft/server/level/ServerChunkCache.java
 +++ b/net/minecraft/server/level/ServerChunkCache.java
 @@ -58,7 +58,11 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
@@ -1276,7 +1352,40 @@ index ef53d4d17222a882dd3d33575096c864a0a00a06..2971fb9723cb9b2adff8e1f8e1d08c2f
  
          final int minLevel = ChunkLevel.byStatus(targetStatus);
          final ca.spottedleaf.moonrise.patches.chunk_system.scheduling.NewChunkHolder chunkHolder = ((ca.spottedleaf.moonrise.patches.chunk_system.level.ChunkSystemServerLevel)this.level).moonrise$getChunkTaskScheduler().chunkHolderManager.getChunkHolder(x, z);
-@@ -669,11 +712,12 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -600,9 +643,12 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+             // Paper end - chunk tick iteration optimisation
+             profiler.popPush("tickSpawningChunks");
+ 
+-            for (LevelChunk chunk : spawningChunks) {
+-                this.tickSpawningChunk(chunk, spawningCategories, spawnCookie);
++            // Paper start - region threading
++            final NaturalSpawner.Trials trials = NaturalSpawner.tryAll(this.level, spawningChunks, spawningCategories);
++            for (int i = 0; i < spawningChunks.size(); ++i) {
++                this.tickSpawningChunk(spawningChunks.get(i), spawningCategories, spawnCookie, trials, i);
+             }
++            // Paper end - region threading
+         } finally {
+             spawningChunks.clear();
+         }
+@@ -617,7 +663,7 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+         profiler.pop();
+     }
+ 
+-    private void tickSpawningChunk(final LevelChunk chunk, final List<MobCategory> spawningCategories, final NaturalSpawner.SpawnState spawnCookie) {
++    private void tickSpawningChunk(final LevelChunk chunk, final List<MobCategory> spawningCategories, final NaturalSpawner.SpawnState spawnCookie, final NaturalSpawner.@org.jspecify.annotations.Nullable Trials trials, final int index) { // Paper - region threading
+         ChunkPos chunkPos = chunk.getPos();
+         chunk.incrementInhabitedTime();
+         if (true) { // Paper - rewrite chunk system
+@@ -626,7 +672,7 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+ 
+         if (!spawningCategories.isEmpty()) {
+             if (this.level.getWorldBorder().isWithinBounds(chunkPos)) { // Paper - rewrite chunk system
+-                NaturalSpawner.spawnForChunk(this.level, chunk, spawnCookie, spawningCategories);
++                NaturalSpawner.spawnForChunk(this.level, chunk, spawnCookie, spawningCategories, trials, index); // Paper - region threading
+             }
+         }
+     }
+@@ -669,11 +715,12 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
      }
  
      public void blockChanged(final BlockPos pos) {
@@ -1291,10 +1400,24 @@ index ef53d4d17222a882dd3d33575096c864a0a00a06..2971fb9723cb9b2adff8e1f8e1d08c2f
      }
  
 diff --git a/net/minecraft/server/level/ServerEntity.java b/net/minecraft/server/level/ServerEntity.java
-index a2317244b127d3f450cb7fd70c0f1ac9029c4e8e..76bb2816853772aa44917e4d403bd7da5a9df74d 100644
+index a2317244b127d3f450cb7fd70c0f1ac9029c4e8e..0a1746d9a19666e2fbb8277aaa32b648cb9e635a 100644
 --- a/net/minecraft/server/level/ServerEntity.java
 +++ b/net/minecraft/server/level/ServerEntity.java
-@@ -136,6 +136,7 @@ public class ServerEntity {
+@@ -113,6 +113,13 @@ public class ServerEntity {
+     }
+     // Paper end - fix desync when a player is added to the tracker
+ 
++    // Paper start - region threading
++    /** Whether {@link #sendChanges} only touches this entity: players call an event, item frames update maps, and others may be of plugins. */
++    boolean canSendFromAnyThread() {
++        return !(this.entity instanceof ServerPlayer) && !(this.entity instanceof ItemFrame) && !io.papermc.paper.worldthreading.PluginCode.isForeign(this.entity);
++    }
++    // Paper end - region threading
++
+     public void sendChanges() {
+         // Paper start - optimise collisions
+         if (((ca.spottedleaf.moonrise.patches.chunk_system.entity.ChunkSystemEntity)this.entity).moonrise$isHardColliding()) {
+@@ -136,6 +143,7 @@ public class ServerEntity {
              ItemStack itemStack = frame.getItem();
              final io.papermc.paper.configuration.type.number.IntOr.Disabled mapUpdateInterval = this.level.paperConfig().maps.itemFrameMapUpdateInterval; // Paper - Rework map holder tracking
              if (mapUpdateInterval.enabled() && this.tickCount % mapUpdateInterval.intValue() == 0 && itemStack.getItem() instanceof MapItem) { // CraftBukkit - Moved this.tickCounter % 10 logic here so item frames do not enter the other blocks // Paper - Rework map holder tracking
@@ -1302,7 +1425,7 @@ index a2317244b127d3f450cb7fd70c0f1ac9029c4e8e..76bb2816853772aa44917e4d403bd7da
                  MapId id = frame.cachedMapId; // Paper - Perf: Cache map ids on item frames
                  MapItemSavedData data = MapItem.getSavedData(id, this.level);
                  if (data != null) {
-@@ -147,6 +148,7 @@ public class ServerEntity {
+@@ -147,6 +155,7 @@ public class ServerEntity {
                      }
                      // Paper end - Rework map holder tracking
                  }
@@ -1310,7 +1433,7 @@ index a2317244b127d3f450cb7fd70c0f1ac9029c4e8e..76bb2816853772aa44917e4d403bd7da
              }
  
              this.sendDirtyEntityData();
-@@ -388,6 +390,7 @@ public class ServerEntity {
+@@ -388,6 +397,7 @@ public class ServerEntity {
      }
  
      private void addFrameMapViewer(final ServerPlayer player) {
@@ -1318,7 +1441,7 @@ index a2317244b127d3f450cb7fd70c0f1ac9029c4e8e..76bb2816853772aa44917e4d403bd7da
          final MapId mapId = this.viewedMapId;
          final MapItemSavedData data = mapId == null ? null : MapItem.getSavedData(mapId, this.level);
          if (data != null) {
-@@ -397,13 +400,16 @@ public class ServerEntity {
+@@ -397,13 +407,16 @@ public class ServerEntity {
                  player.connection.send(packet);
              }
          }
@@ -3906,6 +4029,390 @@ index ab49bb83b51a3ac210f4c51ec48c11036912149e..a1758c0b4162723110d2d8f538400be0
  
      @Override
      public RegistryAccess registryAccess() {
+diff --git a/net/minecraft/world/level/NaturalSpawner.java b/net/minecraft/world/level/NaturalSpawner.java
+index 06c63a3429d010546c8b9de610cbae7bf6bb6935..2c390845d2e488793fe09b7bf8dd83dc83a53349 100644
+--- a/net/minecraft/world/level/NaturalSpawner.java
++++ b/net/minecraft/world/level/NaturalSpawner.java
+@@ -65,6 +65,35 @@ public final class NaturalSpawner {
+     private NaturalSpawner() {
+     }
+ 
++    // Paper start - region threading
++    /** Leaves out what is not counted anyway, which is found by all threads. The rest stays in the same order. */
++    private static Iterable<Entity> withoutPersistent(final Iterable<Entity> entities) {
++        final List<Entity> all = new ArrayList<>();
++        entities.forEach(all::add);
++        final int count = all.size();
++        if (!io.papermc.paper.worldthreading.WorldTickCoordinator.canShare(count)) {
++            return all;
++        }
++        final boolean[] ignored = new boolean[count];
++        io.papermc.paper.worldthreading.WorldTickCoordinator.share(count, i -> {
++            final Entity entity = all.get(i);
++            ignored[i] = !io.papermc.paper.worldthreading.PluginCode.isForeign(entity)
++                && (entity.getType().getCategory() == MobCategory.MISC
++                || entity instanceof Mob mob && (mob.isPersistenceRequired() || mob.requiresCustomPersistence())
++                || !entity.level().paperConfig().entities.spawning.countAllMobsForSpawning
++                && entity.spawnReason != org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.NATURAL
++                && entity.spawnReason != org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CHUNK_GEN);
++        });
++        final List<Entity> ret = new ArrayList<>();
++        for (int i = 0; i < count; ++i) {
++            if (!ignored[i]) {
++                ret.add(all.get(i));
++            }
++        }
++        return ret;
++    }
++    // Paper end - region threading
++
+     public static NaturalSpawner.SpawnState createState(
+         final int spawnableChunkCount, final ServerLevel level, final NaturalSpawner.ChunkGetter chunkGetter, final LocalMobCapCalculator localMobCapCalculator
+     ) {
+@@ -84,7 +113,7 @@ public final class NaturalSpawner {
+         PotentialCalculator spawnPotential = new PotentialCalculator();
+         Object2IntOpenHashMap<MobCategory> mobCounts = new Object2IntOpenHashMap<>();
+ 
+-        for (Entity entity : entities) {
++        for (Entity entity : withoutPersistent(entities)) { // Paper - region threading
+             if (!(entity instanceof Mob mob && (mob.isPersistenceRequired() || mob.requiresCustomPersistence()))) {
+                 MobCategory category = entity.getType().getCategory();
+                 if (category != MobCategory.MISC) {
+@@ -153,37 +182,116 @@ public final class NaturalSpawner {
+     public static void spawnForChunk(
+         final ServerLevel level, final LevelChunk chunk, final NaturalSpawner.SpawnState state, final List<MobCategory> spawningCategories
+     ) {
++        // Paper start - region threading
++        spawnForChunk(level, chunk, state, spawningCategories, null, 0);
++    }
++
++    /**
++     * Nearly all attempts to spawn something fail, and until then they only read. So all of them are tried by all threads first,
++     * and only those which get further are repeated with the same random, one after another in the usual order. Events are called
++     * and limits are checked by these alone.
++     */
++    public static final class Trials {
++        private final long seed;
++        private final byte[] needed; // bits by index of the category
++
++        private Trials(final long seed, final byte[] needed) {
++            this.seed = seed;
++            this.needed = needed;
++        }
++
++        private static RandomSource random(final long seed, final int chunk, final int category) {
++            return new ca.spottedleaf.moonrise.common.util.ThreadUnsafeRandom(it.unimi.dsi.fastutil.HashCommon.murmurHash3(seed + ((long)chunk << 3 | category)));
++        }
++    }
++
++    /** @return null if there are too few to be worth it */
++    public static @Nullable Trials tryAll(final ServerLevel level, final List<LevelChunk> chunks, final List<MobCategory> categories) {
++        if (!level.paperConfig().entities.spawning.perPlayerMobSpawns || categories.size() > 8
++            || !io.papermc.paper.worldthreading.WorldTickCoordinator.canShare(chunks.size() * categories.size())) {
++            return null;
++        }
++        final long seed = level.random.nextLong();
++        final byte[] needed = new byte[chunks.size()];
++        io.papermc.paper.worldthreading.WorldTickCoordinator.share(needed.length, 8, index -> {
++            final LevelChunk chunk = chunks.get(index);
++            if (!level.getWorldBorder().isWithinBounds(chunk.getPos())) {
++                return;
++            }
++            int bits = 0;
++            for (int i = 0; i < categories.size(); ++i) {
++                final MobCategory category = categories.get(i);
++                // the mobs of players only get more while mobs are spawned
++                if (maxSpawnsForPlayers(level, chunk, category) <= 0) {
++                    continue;
++                }
++                final RandomSource random = Trials.random(seed, index, i);
++                final BlockPos start = getRandomPosWithin(level, chunk, random);
++                if (start.getY() >= level.getMinY() + 1 && attemptSpawn(category, level, chunk, start, null, null, 0, null, random, true)) {
++                    bits |= 1 << i;
++                }
++            }
++            needed[index] = (byte)bits;
++        });
++        return new Trials(seed, needed);
++    }
++
++    private static int maxSpawnsForPlayers(final ServerLevel level, final LevelChunk chunk, final MobCategory mobCategory) {
++        // Copied from getFilteredSpawningCategories
++        int limit = mobCategory.getMaxInstancesPerChunk();
++        org.bukkit.entity.SpawnCategory spawnCategory = org.bukkit.craftbukkit.util.CraftSpawnCategory.toBukkit(mobCategory);
++        if (org.bukkit.craftbukkit.util.CraftSpawnCategory.isValidForLimits(spawnCategory)) {
++            limit = level.getWorld().getSpawnLimit(spawnCategory);
++        }
++
++        // Apply per-player limit
++        int minDiff = Integer.MAX_VALUE;
++        final ca.spottedleaf.moonrise.common.list.ReferenceList<net.minecraft.server.level.ServerPlayer> inRange =
++            level.moonrise$getNearbyPlayers().getPlayers(chunk.getPos(), ca.spottedleaf.moonrise.common.misc.NearbyPlayers.NearbyMapType.TICK_VIEW_DISTANCE);
++        if (inRange != null) {
++            final net.minecraft.server.level.ServerPlayer[] backingSet = inRange.getRawDataUnchecked();
++            for (int k = 0, len = inRange.size(); k < len; k++) {
++                minDiff = Math.min(limit - level.getChunkSource().chunkMap.getMobCountNear(backingSet[k], mobCategory), minDiff);
++            }
++        }
++
++        return (minDiff == Integer.MAX_VALUE) ? 0 : minDiff;
++    }
++
++    public static void spawnForChunk(
++        final ServerLevel level, final LevelChunk chunk, final NaturalSpawner.SpawnState state, final List<MobCategory> spawningCategories,
++        final @Nullable Trials trials, final int index
++    ) {
++        if (trials != null && trials.needed[index] == 0) {
++            return;
++        }
++        // Paper end - region threading
+         ProfilerFiller profiler = Profiler.get();
+         profiler.push("spawner");
+ 
+-        for (MobCategory mobCategory : spawningCategories) {
++        for (int categoryIndex = 0; categoryIndex < spawningCategories.size(); ++categoryIndex) { // Paper - region threading
++            // Paper start - region threading
++            final MobCategory mobCategory = spawningCategories.get(categoryIndex);
++            if (trials != null && (trials.needed[index] >> categoryIndex & 1) == 0) {
++                continue;
++            }
++            // Paper end - region threading
+             // Paper start - Optional per player mob spawns
+             final boolean canSpawn;
+             int maxSpawns = Integer.MAX_VALUE;
+             if (level.paperConfig().entities.spawning.perPlayerMobSpawns) {
+-                // Copied from getFilteredSpawningCategories
+-                int limit = mobCategory.getMaxInstancesPerChunk();
+-                org.bukkit.entity.SpawnCategory spawnCategory = org.bukkit.craftbukkit.util.CraftSpawnCategory.toBukkit(mobCategory);
+-                if (org.bukkit.craftbukkit.util.CraftSpawnCategory.isValidForLimits(spawnCategory)) {
+-                    limit = level.getWorld().getSpawnLimit(spawnCategory);
+-                }
+-
+-                // Apply per-player limit
+-                int minDiff = Integer.MAX_VALUE;
+-                final ca.spottedleaf.moonrise.common.list.ReferenceList<net.minecraft.server.level.ServerPlayer> inRange =
+-                    level.moonrise$getNearbyPlayers().getPlayers(chunk.getPos(), ca.spottedleaf.moonrise.common.misc.NearbyPlayers.NearbyMapType.TICK_VIEW_DISTANCE);
+-                if (inRange != null) {
+-                    final net.minecraft.server.level.ServerPlayer[] backingSet = inRange.getRawDataUnchecked();
+-                    for (int k = 0, len = inRange.size(); k < len; k++) {
+-                        minDiff = Math.min(limit - level.getChunkSource().chunkMap.getMobCountNear(backingSet[k], mobCategory), minDiff);
+-                    }
+-                }
+-
+-                maxSpawns = (minDiff == Integer.MAX_VALUE) ? 0 : minDiff;
++                maxSpawns = maxSpawnsForPlayers(level, chunk, mobCategory); // Paper - region threading - moved to method
+                 canSpawn = maxSpawns > 0;
+             } else {
+                 canSpawn = state.canSpawnForCategoryLocal(mobCategory, chunk.getPos());
+             }
++            // Paper start - region threading
++            if (canSpawn && trials != null) {
++                final RandomSource random = Trials.random(trials.seed, index, categoryIndex);
++                attemptSpawn(mobCategory, level, chunk, getRandomPosWithin(level, chunk, random), state::canSpawn, state::afterSpawn,
++                    maxSpawns, level.getChunkSource().chunkMap::updatePlayerMobTypeMap, random, false);
++            } else
++            // Paper end - region threading
+             if (canSpawn) {
+                 spawnCategoryForChunk(mobCategory, level, chunk, state::canSpawn, state::afterSpawn,
+                     maxSpawns, level.paperConfig().entities.spawning.perPlayerMobSpawns ? level.getChunkSource().chunkMap::updatePlayerMobTypeMap : null);
+@@ -224,7 +332,7 @@ public final class NaturalSpawner {
+         final Consumer<Entity> trackEntity
+     ) {
+         // Paper end - Optional per player mob spawns
+-        BlockPos start = getRandomPosWithin(level, chunk);
++        BlockPos start = getRandomPosWithin(level, chunk, level.random); // Paper - region threading
+         if (start.getY() >= level.getMinY() + 1) {
+             spawnCategoryForPosition(mobCategory, level, chunk, start, extraTest, spawnCallback, maxSpawns, trackEntity); // Paper - Optional per player mob spawns
+         }
+@@ -257,6 +365,27 @@ public final class NaturalSpawner {
+         final @Nullable Consumer<Entity> trackEntity
+     ) {
+         // Paper end - Optional per player mob spawns
++        attemptSpawn(mobCategory, level, chunk, start, extraTest, spawnCallback, maxSpawns, trackEntity, level.random, false); // Paper - region threading
++    }
++
++    // Paper start - region threading
++    /**
++     * @param trial only reads, and stops where a real attempt would call an event or spawn something
++     * @return whether a trial got that far. A real attempt with an equal random takes the same way, so it is only needed then.
++     */
++    private static boolean attemptSpawn(
++        final MobCategory mobCategory,
++        final ServerLevel level,
++        final ChunkAccess chunk,
++        final BlockPos start,
++        final NaturalSpawner.SpawnPredicate extraTest,
++        final NaturalSpawner.AfterSpawnCallback spawnCallback,
++        final int maxSpawns,
++        final @Nullable Consumer<Entity> trackEntity,
++        final RandomSource random,
++        final boolean trial
++    ) {
++        // Paper end - region threading
+         StructureManager structureManager = level.structureManager();
+         ChunkGenerator generator = level.getChunkSource().getGenerator();
+         int yStart = start.getY();
+@@ -271,12 +400,12 @@ public final class NaturalSpawner {
+                 int ss = 6;
+                 MobSpawnSettings.SpawnerData currentSpawnData = null;
+                 SpawnGroupData groupData = null;
+-                int max = Mth.ceil(level.random.nextFloat() * 4.0F);
++                int max = Mth.ceil(random.nextFloat() * 4.0F);
+                 int groupSize = 0;
+ 
+                 for (int ll = 0; ll < max; ll++) {
+-                    x += level.random.nextInt(6) - level.random.nextInt(6);
+-                    z += level.random.nextInt(6) - level.random.nextInt(6);
++                    x += random.nextInt(6) - random.nextInt(6);
++                    z += random.nextInt(6) - random.nextInt(6);
+                     pos.set(x, yStart, z);
+                     double xx = x + 0.5;
+                     double zz = z + 0.5;
+@@ -284,37 +413,47 @@ public final class NaturalSpawner {
+                     if (nearestPlayer != null) {
+                         double nearestPlayerDistanceSqr = nearestPlayer.distanceToSqr(xx, yStart, zz);
+                         if (level.isLoadedAndInBounds(pos) && isRightDistanceToPlayerAndSpawnPoint(level, chunk, pos, nearestPlayerDistanceSqr)) { // Paper - don't load chunks for mob spawn
++                            if (trial && mayDependOnStructures(level, mobCategory, pos)) return true; // Paper - region threading - may load chunks
+                             if (currentSpawnData == null) {
+                                 Optional<MobSpawnSettings.SpawnerData> nextSpawnData = getRandomSpawnMobAt(
+-                                    level, structureManager, generator, mobCategory, level.random, pos
++                                    level, structureManager, generator, mobCategory, random, pos
+                                 );
+                                 if (nextSpawnData.isEmpty()) {
+                                     break;
+                                 }
+ 
+                                 currentSpawnData = nextSpawnData.get();
+-                                max = currentSpawnData.count().sample(level.random);
++                                max = currentSpawnData.count().sample(random);
+                             }
+ 
++                            // Paper start - region threading
++                            if (trial) {
++                                if (com.destroystokyo.paper.event.entity.PreCreatureSpawnEvent.getHandlerList().getRegisteredListeners().length != 0
++                                    || canSpawnTypeAt(level, mobCategory, structureManager, generator, currentSpawnData, pos, nearestPlayerDistanceSqr, random)) {
++                                    return true;
++                                }
++                                continue;
++                            }
++                            // Paper end - region threading
+                             // Paper start - PreCreatureSpawnEvent
+-                            PreSpawnStatus doSpawning = isValidSpawnPostitionForType(level, mobCategory, structureManager, generator, currentSpawnData, pos, nearestPlayerDistanceSqr);
++                            PreSpawnStatus doSpawning = isValidSpawnPostitionForType(level, mobCategory, structureManager, generator, currentSpawnData, pos, nearestPlayerDistanceSqr, random); // Paper - region threading
+                             // Paper start - per player mob count backoff
+                             if (doSpawning == PreSpawnStatus.ABORT || doSpawning == PreSpawnStatus.CANCELLED) {
+                                 level.getChunkSource().chunkMap.updateFailurePlayerMobTypeMap(pos.getX() >> 4, pos.getZ() >> 4, mobCategory);
+                             }
+                             // Paper end - per player mob count backoff
+                             if (doSpawning == PreSpawnStatus.ABORT) {
+-                                return;
++                                return false;
+                             }
+                             if (doSpawning == PreSpawnStatus.SUCCESS
+                             // Paper end - PreCreatureSpawnEvent
+                                 && extraTest.test(currentSpawnData.type(), level, pos, chunk)) {
+                                 Mob mob = getMobForSpawn(level, currentSpawnData.type());
+                                 if (mob == null) {
+-                                    return;
++                                    return false;
+                                 }
+ 
+-                                mob.snapTo(xx, yStart, zz, level.random.nextFloat() * 360.0F, 0.0F);
++                                mob.snapTo(xx, yStart, zz, random.nextFloat() * 360.0F, 0.0F);
+                                 if (isValidPositionForMob(level, mob, nearestPlayerDistanceSqr)) {
+                                     groupData = mob.finalizeSpawn(
+                                         level, level.getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.NATURAL, groupData
+@@ -334,7 +473,7 @@ public final class NaturalSpawner {
+                                     }
+                                     // CraftBukkit end
+                                     if (clusterSize >= maxSpawns || clusterSize >= mob.getMaxSpawnClusterSize()) { // Paper - Optional per player mob spawns
+-                                        return;
++                                        return false;
+                                     }
+ 
+                                     if (mob.isMaxGroupSizeReached(groupSize)) {
+@@ -347,6 +486,7 @@ public final class NaturalSpawner {
+                 }
+             }
+         }
++        return false; // Paper - region threading
+     }
+ 
+     private static boolean isRightDistanceToPlayerAndSpawnPoint(
+@@ -382,6 +522,7 @@ public final class NaturalSpawner {
+         final MobSpawnSettings.SpawnerData currentSpawnData,
+         final BlockPos.MutableBlockPos pos,
+         final double nearestPlayerDistanceSqr
++        , final RandomSource random // Paper - region threading
+     ) {
+         // Paper start - PreCreatureSpawnEvent
+         EntityType<?> type = currentSpawnData.type();
+@@ -395,15 +536,45 @@ public final class NaturalSpawner {
+             }
+             return PreSpawnStatus.CANCELLED;
+         }
+-        final boolean success = type.getCategory() != MobCategory.MISC
++        // Paper start - region threading
++        return canSpawnTypeAt(level, mobCategory, structureManager, generator, currentSpawnData, pos, nearestPlayerDistanceSqr, random) ? PreSpawnStatus.SUCCESS : PreSpawnStatus.FAIL;
++    }
++
++    /** Structures are looked up in the chunks where they start, which are possibly not loaded. */
++    private static boolean mayDependOnStructures(final ServerLevel level, final MobCategory mobCategory, final BlockPos pos) {
++        final LevelChunk chunk = level.getChunkIfLoaded(pos);
++        if (chunk == null) {
++            return true;
++        }
++        for (final Structure structure : chunk.getAllReferences().keySet()) {
++            if (structure instanceof NetherFortressStructure || structure.spawnOverrides().get(mobCategory) != null) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    /** Only reads. */
++    private static boolean canSpawnTypeAt(
++        final ServerLevel level,
++        final MobCategory mobCategory,
++        final StructureManager structureManager,
++        final ChunkGenerator generator,
++        final MobSpawnSettings.SpawnerData currentSpawnData,
++        final BlockPos.MutableBlockPos pos,
++        final double nearestPlayerDistanceSqr,
++        final RandomSource random
++    ) {
++        final EntityType<?> type = currentSpawnData.type();
++        return type.getCategory() != MobCategory.MISC
++        // Paper end - region threading
+         // Paper end - PreCreatureSpawnEvent
+             && (type.canSpawnFarFromPlayer() || !(nearestPlayerDistanceSqr > type.getCategory().getDespawnDistance() * type.getCategory().getDespawnDistance()))
+             && type.canSummon()
+             && canSpawnMobAt(level, structureManager, generator, mobCategory, currentSpawnData, pos)
+             && SpawnPlacements.isSpawnPositionOk(type, level, pos)
+-            && SpawnPlacements.checkSpawnRules(type, level, EntitySpawnReason.NATURAL, pos, level.random)
++            && SpawnPlacements.checkSpawnRules(type, level, EntitySpawnReason.NATURAL, pos, random) // Paper - region threading
+             && level.noCollision(type.getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5));
+-        return success ? PreSpawnStatus.SUCCESS : PreSpawnStatus.FAIL; // Paper - PreCreatureSpawnEvent
+     }
+ 
+     private static @Nullable Mob getMobForSpawn(final ServerLevel level, final EntityType<?> type) {
+@@ -474,12 +645,12 @@ public final class NaturalSpawner {
+         }
+     }
+ 
+-    private static BlockPos getRandomPosWithin(final Level level, final LevelChunk chunk) {
++    private static BlockPos getRandomPosWithin(final Level level, final LevelChunk chunk, final RandomSource random) { // Paper - region threading
+         ChunkPos pos = chunk.getPos();
+-        int x = pos.getMinBlockX() + level.random.nextInt(16);
+-        int z = pos.getMinBlockZ() + level.random.nextInt(16);
++        int x = pos.getMinBlockX() + random.nextInt(16);
++        int z = pos.getMinBlockZ() + random.nextInt(16);
+         int topEmptyY = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) + 1;
+-        int y = Mth.randomBetweenInclusive(level.random, level.getMinY(), topEmptyY);
++        int y = Mth.randomBetweenInclusive(random, level.getMinY(), topEmptyY);
+         return new BlockPos(x, y, z);
+     }
+ 
 diff --git a/net/minecraft/world/level/ServerExplosion.java b/net/minecraft/world/level/ServerExplosion.java
 index a2893f4298af62177fc3621603d465e24fe1e2eb..97ed569b855998f82590b15e95e588af31c28056 100644
 --- a/net/minecraft/world/level/ServerExplosion.java

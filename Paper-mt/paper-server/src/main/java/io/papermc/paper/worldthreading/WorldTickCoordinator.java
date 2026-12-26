@@ -280,6 +280,31 @@ public final class WorldTickCoordinator {
      * Computes something for every index on several threads, while the world ticked by the current thread
      * does not change. The computation must only read, and must not call back into this class.
      */
+    private static final int SHARE_MIN = 512;
+    private static final int SHARE_BATCH = 64;
+
+    /** Whether {@code count} small things are worth being shared between threads with {@link #share(int, java.util.function.IntConsumer)}. */
+    public static boolean canShare(final int count) {
+        return REGIONS && THREADS > 1 && count >= SHARE_MIN;
+    }
+
+    /**
+     * Runs {@code work} for all numbers below {@code count} on all threads and returns when it is done. It may only read what
+     * others use, and modify what belongs to its number alone. It must not call events or anything which asks for access.
+     */
+    public static void share(final int count, final java.util.function.IntConsumer work) {
+        share(count, SHARE_BATCH, work);
+    }
+
+    /** @param size how many are done by a thread before it looks for more */
+    public static void share(final int count, final int size, final java.util.function.IntConsumer work) {
+        runReadOnly((count + size - 1) / size, new AtomicInteger(), batch -> {
+            for (int i = batch * size, end = Math.min(count, i + size); i < end; ++i) {
+                work.accept(i);
+            }
+        });
+    }
+
     static void runReadOnly(final int count, final AtomicInteger next, final java.util.function.IntConsumer compute) {
         final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(count);
         final ConcurrentLinkedQueue<Throwable> failures = new ConcurrentLinkedQueue<>();
@@ -362,13 +387,36 @@ public final class WorldTickCoordinator {
         if (!REGIONS || entities.size() < REGION_MIN_ENTITIES || !SplitLimiter.allow(limiter)) {
             return false;
         }
-        final List<Entity> parallel = new ArrayList<>(entities.size());
-        final List<Entity> last = new ArrayList<>();
-        for (final Entity entity : entities) {
-            (sequential.test(entity) ? last : parallel).add(entity);
+        final int count = entities.size();
+        final long[] cells = new long[count];
+        final boolean[] sequentially = new boolean[count];
+        final java.util.function.IntConsumer locate = i -> {
+            final Entity entity = entities.get(i);
+            if (sequential.test(entity)) {
+                sequentially[i] = true;
+            } else {
+                final Entity root = entity.getRootVehicle();
+                cells[i] = TickRegion.cellOf(root.getBlockX() >> 4, root.getBlockZ() >> 4);
+            }
+        };
+        if (canShare(count)) {
+            share(count, locate);
+        } else {
+            for (int i = 0; i < count; ++i) {
+                locate.accept(i);
+            }
         }
-        final List<TickRegion<Entity>> regions = TickRegion.split(parallel,
-            entity -> entity.getRootVehicle().getBlockX() >> 4, entity -> entity.getRootVehicle().getBlockZ() >> 4);
+        final List<Entity> parallel = new ArrayList<>(count);
+        final List<Entity> last = new ArrayList<>();
+        for (int i = 0; i < count; ++i) {
+            if (sequentially[i]) {
+                last.add(entities.get(i));
+            } else {
+                cells[parallel.size()] = cells[i];
+                parallel.add(entities.get(i));
+            }
+        }
+        final List<TickRegion<Entity>> regions = TickRegion.split(parallel, cells);
         if (regions.size() < 2 || !runRegions(level, regions, tick, limiter)) {
             return false;
         }

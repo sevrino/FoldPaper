@@ -235,7 +235,7 @@ Kite was also compared with Folia. With scripts that listen to every event, Foli
 - When mobs or machines are **crowded in one place** (villagers still reach 1.4x thanks to the AI optimisations)
 - When a **plugin that has to pause other regions, such as Skript, receives very many block events** (up to about 13% slower than the original)
 - When **plugins that use internals (NMS)** handle events often
-- Work that is **still done one after another**, such as players, plugin events, natural spawning and weather
+- Work that is **still done one after another**, such as players, plugin events, creating new mobs and weather
 
 ## What has and has not been checked
 

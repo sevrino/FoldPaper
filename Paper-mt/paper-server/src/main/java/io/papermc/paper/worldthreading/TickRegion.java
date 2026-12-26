@@ -13,13 +13,15 @@ import org.jspecify.annotations.Nullable;
 /**
  * Things of one world which are far enough from all others to be ticked on their own thread.
  *
- * <p>Chunks are grouped into 8x8 cells, and touching cells end up in the same region, so there are at
- * least 8 unused chunks between two regions. A region owns the 4 chunks around its cells, which makes
+ * <p>Chunks are grouped into 4x4 cells, and cells with less than two others between them end up in the same region, so there
+ * are at least 8 unused chunks between two regions. A region owns the 4 chunks around its cells, which makes
  * the owned areas disjoint. Everything else needs exclusive access.
  */
 public final class TickRegion<T> {
 
-    private static final int CELL_SHIFT = 3;
+    private static final int CELL_SHIFT = 2;
+    /** Cells up to this far away from each other belong to the same region. */
+    private static final int REACH = 2;
     private static final int OWNED_SHIFT = 2;
 
     /** In insertion order. */
@@ -66,10 +68,10 @@ public final class TickRegion<T> {
         };
     }
 
-    private static final int RECENT_CELLS = 64;
+    private static final int RECENT_CELLS = 256;
 
     private static int recentSlot(final long cell) {
-        return (int)(cell ^ (cell >>> 29)) & (RECENT_CELLS - 1); // x and z in 3 bits each
+        return (int)(cell & 15 | (cell >>> 28) & 240) & (RECENT_CELLS - 1); // x and z in 4 bits each
     }
 
     private static long key(final int x, final int z) {
@@ -103,13 +105,25 @@ public final class TickRegion<T> {
 
     private static <T> List<TickRegion<T>> split(final List<T> members, final java.util.function.ToLongFunction<T> cellOf) {
         final long[] cells = new long[members.size()];
+        for (int i = 0; i < cells.length; ++i) {
+            cells[i] = cellOf.applyAsLong(members.get(i));
+        }
+        return split(members, cells);
+    }
+
+    static long cellOf(final int chunkX, final int chunkZ) {
+        return key(chunkX >> CELL_SHIFT, chunkZ >> CELL_SHIFT);
+    }
+
+    /** @param cells of the members, may be longer */
+    static <T> List<TickRegion<T>> split(final List<T> members, final long[] cells) {
+        final int count = members.size();
         final Long2ObjectLinkedOpenHashMap<TickRegion<T>> regionByCell = new Long2ObjectLinkedOpenHashMap<>();
         // members of different regions alternate when they are sorted by time, so the last few cells are remembered
         final long[] recent = new long[RECENT_CELLS];
         java.util.Arrays.fill(recent, Long.MIN_VALUE);
-        for (int i = 0; i < cells.length; ++i) {
-            final T member = members.get(i);
-            final long cell = cells[i] = cellOf.applyAsLong(member);
+        for (int i = 0; i < count; ++i) {
+            final long cell = cells[i];
             final int slot = recentSlot(cell);
             if (recent[slot] != cell) {
                 recent[slot] = cell;
@@ -119,8 +133,10 @@ public final class TickRegion<T> {
 
         final List<TickRegion<T>> ret = new ArrayList<>();
         final LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
-        for (final long start : regionByCell.keySet().toLongArray()) {
-            if (regionByCell.get(start) != null) {
+        final long[] starts = regionByCell.keySet().toLongArray();
+        final LongOpenHashSet unassigned = new LongOpenHashSet(starts);
+        for (final long start : starts) {
+            if (!unassigned.remove(start)) {
                 continue;
             }
             final TickRegion<T> created = new TickRegion<>();
@@ -132,10 +148,10 @@ public final class TickRegion<T> {
                 final int x = (int)cell;
                 final int z = (int)(cell >>> 32);
                 created.own(x, z);
-                for (int dz = -1; dz <= 1; ++dz) {
-                    for (int dx = -1; dx <= 1; ++dx) {
+                for (int dz = -REACH; dz <= REACH; ++dz) {
+                    for (int dx = -REACH; dx <= REACH; ++dx) {
                         final long neighbour = key(x + dx, z + dz);
-                        if (regionByCell.containsKey(neighbour) && regionByCell.get(neighbour) == null) {
+                        if (unassigned.remove(neighbour)) {
                             regionByCell.put(neighbour, created);
                             queue.enqueue(neighbour);
                         }
@@ -147,7 +163,7 @@ public final class TickRegion<T> {
         @SuppressWarnings("unchecked")
         final TickRegion<T>[] recentRegions = new TickRegion[RECENT_CELLS];
         java.util.Arrays.fill(recent, Long.MIN_VALUE);
-        for (int i = 0; i < cells.length; ++i) {
+        for (int i = 0; i < count; ++i) {
             final long cell = cells[i];
             final int slot = recentSlot(cell);
             if (recent[slot] != cell) {
