@@ -14,7 +14,7 @@ Unlike Folia, it aims to **run existing Paper plugins without any changes to the
 </div>
 
 > [!WARNING]
-> **This is experimental.** Real players joining, portals and command blocks have not been tested yet. Of the publicly available plugins, only Skript 2.17.2 and Kite 1.7.2 have been checked, without players. Always try it on a copy before using it on a live world.
+> **This is experimental.** Of the publicly available plugins, only Skript 2.17.2 and Kite 1.7.2 have been checked, without players. Always try it on a copy before using it on a live world.
 
 > [!NOTE]
 > **This is an unofficial fork of [PaperMC/Paper](https://github.com/PaperMC/Paper).** It was cloned from the original repository and changed from commit [`1f0289c`](https://github.com/PaperMC/Paper/commit/1f0289c0fb4ee09305f07053638e58b2a015975c) (26.3 build 277) onwards. It is not an official PaperMC project. The code was written with the help of AI (Claude).
@@ -23,7 +23,7 @@ Each Minecraft version has its own branch.
 
 | Branch | Based on Paper | State |
 |---|---|---|
-| [`26.4.1`](https://github.com/sevrino/FoldPaper/tree/26.4.1) | 26.4.1 build 90 (beta) | New. Only went through the automatic tests and the block, mob and world loading checks |
+| [`26.4.1`](https://github.com/sevrino/FoldPaper/tree/26.4.1) | 26.4.1 build 90 (beta) | New. Went through the automatic tests, the block, mob and world loading checks, and testing with real players. Publicly available plugins have not been checked yet |
 | [`26.3`](https://github.com/sevrino/FoldPaper/tree/26.3) | 26.3 build 277 | The version on which all performance numbers in this document were measured |
 
 ## Contents
@@ -44,6 +44,7 @@ Each Minecraft version has its own branch.
 - [Options](#options)
 - [Folders](#folders)
 - [License](#license)
+- [Thanks to](#thanks-to)
 
 ## At a glance
 
@@ -247,10 +248,10 @@ Kite was also compared with Folia. With scripts that listen to every event, Foli
 | Block results (hoppers, redstone, pistons, water) | Same as the original |
 | Lighting error that the original Paper also has (`MissingPaletteEntryException`) | Fixed. Servers that logged it went from 3 of 6 to 0 of 6 |
 | Loading and unloading worlds 150 times | 0 worlds left in memory, 0 failures |
+| Real players joining, portals, command blocks | Tested by hand by [@Shai0717](https://github.com/Shai0717) |
 
 Not checked yet:
 
-- Real players joining, portals, command blocks
 - Running for more than a few hours
 - Anything other than an Apple M2 (ARM). It has not been run on x86.
 - Plugins that clear or query scheduled ticks of another region while scheduled ticks are running (only covered by unit tests)
@@ -365,3 +366,9 @@ Foldpaper is distributed under the [GNU GPL v3](LICENSE). This follows the licen
 | `bench/skript/config.sk` | Default configuration file of [Skript](https://github.com/SkriptLang/Skript) (GPL v3) |
 
 The Minecraft sources and server files belong to Mojang and are not included in full in this repository. The patch files contain only the changed parts and the code around them. To run the server you have to agree to the [Minecraft EULA](https://aka.ms/MinecraftEULA).
+
+## Thanks to
+
+| Who | Tested |
+|:---:|---|
+| <a href="https://github.com/Shai0717"><img src="https://github.com/Shai0717.png?size=160" width="80" alt="Shai0717"><br><b>@Shai0717</b></a> | ✅ Real players joining<br>✅ Portals<br>✅ Command blocks |
