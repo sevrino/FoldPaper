@@ -329,7 +329,16 @@ REGIONS=false COMPUTE=false ./start.sh /서버/폴더        # 월드 분할만 
 | `bench/` | 벤치마크와 안정성 검사, 빠른 비교(`bench/quick.py`), 결과(`bench/results`) |
 | `docs/` | [성능 측정 결과](docs/benchmarks.md)와 그래프(`bench/chart.py`로 생성) |
 | `CHANGES-world-threading.md` | 변경 내용, 측정 결과, 남은 위험 |
+| `LICENSE` | GPL v3 전문 |
 
 ## 라이선스
 
-[Paper](https://github.com/PaperMC/Paper)를 수정한 것이므로 Paper의 라이선스를 따릅니다. `Paper-mt/LICENSE.md`를 참고하세요.
+Foldpaper는 [GNU GPL v3](LICENSE)로 배포합니다. 원본 [Paper](https://github.com/PaperMC/Paper)의 라이선스를 그대로 따른 것이며, 새로 추가한 코드에도 같은 라이선스가 적용됩니다.
+
+| 대상 | 라이선스 |
+|---|---|
+| Foldpaper에서 고치거나 추가한 코드, 벤치마크, 문서 | [GPL v3](LICENSE) |
+| 원본 Paper 코드 (`Paper-mt/`) | GPL v3. 일부 기여자의 코드는 MIT로도 쓸 수 있음 ([명단과 설명](Paper-mt/LICENSE.md)) |
+| `bench/skript/config.sk` | [Skript](https://github.com/SkriptLang/Skript)의 기본 설정 파일(GPL v3) |
+
+마인크래프트 소스와 서버 파일은 Mojang의 것이며 이 저장소에 전체가 들어 있지 않습니다. 패치 파일에는 고친 부분과 그 주변 코드만 있습니다. 서버를 실행하려면 [Minecraft EULA](https://aka.ms/MinecraftEULA)에 동의해야 합니다.

@@ -329,7 +329,16 @@ If you start the server yourself, put them before `-jar`.
 | `bench/` | Benchmarks and stability checks, quick comparison (`bench/quick.py`), results (`bench/results`) |
 | `docs/` | [Benchmark results](docs/benchmarks.md) (in Korean) and graphs (drawn by `bench/chart.py`) |
 | `CHANGES-world-threading.md` | Changes, measurements and remaining risks (in Korean) |
+| `LICENSE` | Full text of the GPL v3 |
 
 ## License
 
-This is a modified version of [Paper](https://github.com/PaperMC/Paper) and follows its license. See `Paper-mt/LICENSE.md`.
+Foldpaper is distributed under the [GNU GPL v3](LICENSE). This follows the license of the original [Paper](https://github.com/PaperMC/Paper), and the newly added code is under the same license.
+
+| What | License |
+|---|---|
+| Code changed or added by Foldpaper, benchmarks, documents | [GPL v3](LICENSE) |
+| Original Paper code (`Paper-mt/`) | GPL v3. Code by some contributors may also be used under MIT ([list and explanation](Paper-mt/LICENSE.md)) |
+| `bench/skript/config.sk` | Default configuration file of [Skript](https://github.com/SkriptLang/Skript) (GPL v3) |
+
+The Minecraft sources and server files belong to Mojang and are not included in full in this repository. The patch files contain only the changed parts and the code around them. To run the server you have to agree to the [Minecraft EULA](https://aka.ms/MinecraftEULA).
