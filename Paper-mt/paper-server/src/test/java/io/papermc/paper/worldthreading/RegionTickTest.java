@@ -88,6 +88,14 @@ class RegionTickTest {
         assertTrue(multiple > 50);
     }
 
+    @Test
+    void splitsAsSoonAsEightChunksAreUnused() {
+        assertEquals(2, split(List.of(new Mob(3, 0), new Mob(12, 0))).size()); // 4 to 11 are between them
+        assertEquals(1, split(List.of(new Mob(0, 0), new Mob(11, 0))).size());
+        assertEquals(1, split(List.of(new Mob(0, 0), new Mob(8, 8), new Mob(16, 0))).size());
+        assertEquals(3, split(List.of(new Mob(-1, 0), new Mob(8, 0), new Mob(8, -13))).size());
+    }
+
     private List<TickRegion<Mob>> regions(final int count, final int mobs) {
         final List<Mob> all = new ArrayList<>();
         for (int i = 0; i < mobs; ++i) {

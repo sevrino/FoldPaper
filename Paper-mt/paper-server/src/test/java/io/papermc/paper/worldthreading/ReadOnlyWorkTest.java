@@ -42,6 +42,19 @@ class ReadOnlyWorkTest {
     }
 
     @Test
+    void everythingIsSharedOnce() {
+        for (final int count : new int[]{0, 1, 63, 64, 65, 1000, 5000}) {
+            for (final int size : new int[]{1, 8, 64}) {
+                final int[] done = new int[count]; // each belongs to one thread, and is visible after returning
+                WorldTickCoordinator.share(count, size, i -> ++done[i]);
+                for (final int times : done) {
+                    assertEquals(1, times);
+                }
+            }
+        }
+    }
+
+    @Test
     void runsInParallel() {
         final CyclicBarrier barrier = new CyclicBarrier(2);
         WorldTickCoordinator.runReadOnly(2, new AtomicInteger(), index -> await(barrier));
