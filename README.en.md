@@ -248,7 +248,7 @@ Kite was also compared with Folia. With scripts that listen to every event, Foli
 | Block results (hoppers, redstone, pistons, water) | Same as the original |
 | Lighting error that the original Paper also has (`MissingPaletteEntryException`) | Fixed. Servers that logged it went from 3 of 6 to 0 of 6 |
 | Loading and unloading worlds 150 times | 0 worlds left in memory, 0 failures |
-| Real players joining, portals, command blocks | Tested by hand by [@Shai0717](https://github.com/Shai0717) |
+| General testing by joining the server | Tested by hand by [@Shai0717](https://github.com/Shai0717) |
 
 Not checked yet:
 
@@ -369,6 +369,6 @@ The Minecraft sources and server files belong to Mojang and are not included in 
 
 ## Thanks to
 
-| Who | Tested |
-|:---:|---|
-| <a href="https://github.com/Shai0717"><img src="https://github.com/Shai0717.png?size=160" width="80" alt="Shai0717"><br><b>@Shai0717</b></a> | ✅ Real players joining<br>✅ Portals<br>✅ Command blocks |
+| Who | Helped with |
+|:---:|:---:|
+| <a href="https://github.com/Shai0717"><img src="https://github.com/Shai0717.png?size=160" width="80" alt="Shai0717"><br><b>@Shai0717</b></a> | Testing |
