@@ -251,7 +251,7 @@ Kite는 폴리아와도 비교했습니다. 이벤트를 모두 받는 스크립
 | 블록 결과(호퍼, 레드스톤, 피스톤, 물) | 멀티스레딩을 끈 결과와 같음 (26.3에서는 원본 Paper와도 같음) |
 | 원본 Paper에도 있던 조명 계산 오류(`MissingPaletteEntryException`) | 고침. 오류가 기록된 서버가 6번 중 3번 → 0번 (26.3에서 확인) |
 | 월드 로드/언로드 150번 반복 | 메모리에 남은 월드 0, 실패 0 |
-| 실제 플레이어 접속, 포털, 커맨드 블록 | [@Shai0717](https://github.com/Shai0717) 님이 직접 테스트함 |
+| 실제로 접속해 전반적으로 테스트 | [@Shai0717](https://github.com/Shai0717) 님이 직접 테스트함 |
 
 아직 확인하지 못한 것:
 
@@ -372,6 +372,6 @@ Foldpaper는 [GNU GPL v3](LICENSE)로 배포합니다. 원본 [Paper](https://gi
 
 ## Thanks to
 
-| 도와주신 분 | 테스트한 것 |
-|:---:|---|
-| <a href="https://github.com/Shai0717"><img src="https://github.com/Shai0717.png?size=160" width="80" alt="Shai0717"><br><b>@Shai0717</b></a> | ✅ 실제 플레이어 접속<br>✅ 포털<br>✅ 커맨드 블록 |
+| 도와주신 분 | 도와주신 일 |
+|:---:|:---:|
+| <a href="https://github.com/Shai0717"><img src="https://github.com/Shai0717.png?size=160" width="80" alt="Shai0717"><br><b>@Shai0717</b></a> | 테스트 |
