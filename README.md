@@ -2,8 +2,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
-  <img alt="Foldpaper: 플러그인은 그대로, 틱은 여러 스레드로" src="docs/banner-light.svg" width="100%">
+  <img alt="Foldpaper" src="docs/banner-light.svg" width="100%">
 </picture>
+
+**한국어** | [English](README.en.md)
 
 **[Paper](https://github.com/PaperMC/Paper) 26.3(빌드 277)을 여러 스레드로 처리하도록 고친 마인크래프트 서버**
 

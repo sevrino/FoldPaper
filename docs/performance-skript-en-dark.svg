@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="526" viewBox="0 0 760 526" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,sans-serif" font-size="13">
+<title id="t">Skript 2.17.2: speed by workload (original Paper = 1x, higher is better)</title><desc id="d">Ordinary scripts (kills, damage, commands, a 1-second loop), Hoppers: Foldpaper 1.6x; Ordinary scripts (kills, damage, commands, a 1-second loop), Redstone clocks: Foldpaper 2.4x; Ordinary scripts (kills, damage, commands, a 1-second loop), Pistons: Foldpaper 1.5x; Ordinary scripts (kills, damage, commands, a 1-second loop), Water flow: Foldpaper 4.1x; Ordinary scripts (kills, damage, commands, a 1-second loop), Crop growth: Foldpaper 2.1x; Scripts that listen to every block event, Hoppers: Foldpaper 1.2x; Scripts that listen to every block event, Redstone clocks: Foldpaper 0.9x; Scripts that listen to every block event, Pistons: Foldpaper 0.9x; Scripts that listen to every block event, Water flow: Foldpaper 1.6x; Scripts that listen to every block event, Crop growth: Foldpaper 1.2x</desc><rect width="760" height="526" fill="#191919"/>
+<text x="24" y="34" font-size="17" font-weight="600" fill="#efefef">Skript 2.17.2: speed by workload (original Paper = 1x, higher is better)</text>
+<rect x="24" y="55" width="12" height="12" rx="2" fill="#338ced"/><text x="42" y="66" fill="#9c9c9c">Foldpaper</text>
+<text x="24" y="102" font-weight="600" fill="#efefef">Ordinary scripts (kills, damage, commands, a 1-second loop)</text>
+<path d="M130 114V260" stroke="#474747"/>
+<text x="118" y="131" text-anchor="end" fill="#efefef">Hoppers</text>
+<path d="M130 118H322.8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="334.8" y="130.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.6x</text>
+<text x="118" y="161" text-anchor="end" fill="#efefef">Redstone clocks</text>
+<path d="M130 148H422.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="434.9" y="160.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">2.4x</text>
+<text x="118" y="191" text-anchor="end" fill="#efefef">Pistons</text>
+<path d="M130 178H310.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="322.4" y="190.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.5x</text>
+<text x="118" y="221" text-anchor="end" fill="#efefef">Water flow</text>
+<path d="M130 208H626.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="638.0" y="220.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">4.1x</text>
+<text x="118" y="251" text-anchor="end" fill="#efefef">Crop growth</text>
+<path d="M130 238H385.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="397.9" y="250.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">2.1x</text>
+<path d="M252.4 114V260" stroke="#efefef" stroke-dasharray="4 3"/><text x="252.4" y="275" text-anchor="middle" font-size="12" fill="#9c9c9c">original (1x)</text>
+<text x="24" y="306" font-weight="600" fill="#efefef">Scripts that listen to every block event</text>
+<path d="M130 318V464" stroke="#474747"/>
+<text x="118" y="335" text-anchor="end" fill="#efefef">Hoppers</text>
+<path d="M130 322H272.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="284.9" y="334.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.2x</text>
+<text x="118" y="365" text-anchor="end" fill="#efefef">Redstone clocks</text>
+<path d="M130 352H234.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="260.4" y="364.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">0.9x</text>
+<text x="118" y="395" text-anchor="end" fill="#efefef">Pistons</text>
+<path d="M130 382H239.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="260.4" y="394.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">0.9x</text>
+<text x="118" y="425" text-anchor="end" fill="#efefef">Water flow</text>
+<path d="M130 412H318.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="330.2" y="424.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.6x</text>
+<text x="118" y="455" text-anchor="end" fill="#efefef">Crop growth</text>
+<path d="M130 442H273.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="285.5" y="454.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.2x</text>
+<path d="M252.4 318V464" stroke="#efefef" stroke-dasharray="4 3"/><text x="252.4" y="479" text-anchor="middle" font-size="12" fill="#9c9c9c">original (1x)</text>
+<text x="24" y="514" font-size="12" fill="#9c9c9c">Both servers run the same plugin and scripts. From average tick times, no players, 1 run.</text></svg>

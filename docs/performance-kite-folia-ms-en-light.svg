@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1084" viewBox="0 0 760 1084" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,sans-serif" font-size="13">
+<title id="t">Kite 1.7.2: average tick time (ms, lower is better)</title><desc id="d">Ordinary scripts (kills, damage, commands, a 1-second loop), Villagers, spread: Paper 27.8, Foldpaper 12.0, Folia 13.5; Ordinary scripts (kills, damage, commands, a 1-second loop), Villagers, crowded: Paper 30.0, Foldpaper 22.3, Folia 29.3; Ordinary scripts (kills, damage, commands, a 1-second loop), Mixed mobs: Paper 16.1, Foldpaper 8.9, Folia 8.0; Ordinary scripts (kills, damage, commands, a 1-second loop), Hoppers: Paper 15.4, Foldpaper 7.1, Folia 5.2; Ordinary scripts (kills, damage, commands, a 1-second loop), Redstone clocks: Paper 14.0, Foldpaper 3.7, Folia 4.8; Ordinary scripts (kills, damage, commands, a 1-second loop), Pistons: Paper 15.8, Foldpaper 9.7, Folia 10.0; Ordinary scripts (kills, damage, commands, a 1-second loop), Water flow: Paper 24.5, Foldpaper 6.0, Folia 10.3; Ordinary scripts (kills, damage, commands, a 1-second loop), Crop growth: Paper 15.5, Foldpaper 9.8, Folia 11.0; Scripts that listen to every block event, Hoppers: Paper 15.0, Foldpaper 8.4, Folia 7.1; Scripts that listen to every block event, Redstone clocks: Paper 14.7, Foldpaper 9.9, Folia 5.1; Scripts that listen to every block event, Pistons: Paper 17.0, Foldpaper 14.3, Folia 9.6; Scripts that listen to every block event, Water flow: Paper 24.5, Foldpaper 7.3, Folia 10.0; Scripts that listen to every block event, Crop growth: Paper 18.0, Foldpaper 9.8, Folia 10.6</desc><rect width="760" height="1084" fill="#ffffff"/>
+<text x="24" y="34" font-size="17" font-weight="600" fill="#191919">Kite 1.7.2: average tick time (ms, lower is better)</text>
+<rect x="24" y="55" width="12" height="12" rx="2" fill="#f47230"/><text x="42" y="66" fill="#666666">Paper</text>
+<rect x="124" y="55" width="12" height="12" rx="2" fill="#257de0"/><text x="142" y="66" fill="#666666">Foldpaper</text>
+<rect x="222" y="55" width="12" height="12" rx="2" fill="#00b894"/><text x="240" y="66" fill="#666666">Folia</text>
+<text x="24" y="102" font-weight="600" fill="#191919">Ordinary scripts (kills, damage, commands, a 1-second loop)</text>
+<path d="M130 114V638" stroke="#c2c2c2"/>
+<text x="118" y="149" text-anchor="end" fill="#191919">Villagers, spread</text>
+<path d="M130 118H588.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#f47230"/><text x="600.9" y="130.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">27.8</text>
+<path d="M130 136H325.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#257de0"/><text x="337.4" y="148.5" font-size="12" font-weight="700" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">12.0</text>
+<path d="M130 154H350.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00b894"/><text x="362.3" y="166.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">13.5</text>
+<text x="118" y="215" text-anchor="end" fill="#191919">Villagers, crowded</text>
+<path d="M130 184H626.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#f47230"/><text x="638.0" y="196.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">30.0</text>
+<path d="M130 202H496.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#257de0"/><text x="508.7" y="214.5" font-size="12" font-weight="700" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">22.3</text>
+<path d="M130 220H614.8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00b894"/><text x="626.8" y="232.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">29.3</text>
+<text x="118" y="281" text-anchor="end" fill="#191919">Mixed mobs</text>
+<path d="M130 250H393.6a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#f47230"/><text x="405.6" y="262.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">16.1</text>
+<path d="M130 268H273.6a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#257de0"/><text x="285.6" y="280.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">8.9</text>
+<path d="M130 286H260.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00b894"/><text x="272.0" y="298.5" font-size="12" font-weight="700" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">8.0</text>
+<text x="118" y="347" text-anchor="end" fill="#191919">Hoppers</text>
+<path d="M130 316H383.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#f47230"/><text x="395.2" y="328.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">15.4</text>
+<path d="M130 334H243.8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#257de0"/><text x="255.8" y="346.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">7.1</text>
+<path d="M130 352H212.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00b894"/><text x="224.1" y="364.5" font-size="12" font-weight="700" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">5.2</text>
+<text x="118" y="413" text-anchor="end" fill="#191919">Redstone clocks</text>
+<path d="M130 382H359.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#f47230"/><text x="371.3" y="394.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">14.0</text>
+<path d="M130 400H187.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#257de0"/><text x="199.2" y="412.5" font-size="12" font-weight="700" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">3.7</text>
+<path d="M130 418H205.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00b894"/><text x="217.1" y="430.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">4.8</text>
+<text x="118" y="479" text-anchor="end" fill="#191919">Pistons</text>
+<path d="M130 448H389.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#f47230"/><text x="401.4" y="460.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">15.8</text>
+<path d="M130 466H287.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#257de0"/><text x="299.9" y="478.5" font-size="12" font-weight="700" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">9.7</text>
+<path d="M130 484H291.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00b894"/><text x="303.9" y="496.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">10.0</text>
+<text x="118" y="545" text-anchor="end" fill="#191919">Water flow</text>
+<path d="M130 514H533.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#f47230"/><text x="545.9" y="526.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">24.5</text>
+<path d="M130 532H226.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#257de0"/><text x="238.2" y="544.5" font-size="12" font-weight="700" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">6.0</text>
+<path d="M130 550H297.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00b894"/><text x="309.0" y="562.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">10.3</text>
+<text x="118" y="611" text-anchor="end" fill="#191919">Crop growth</text>
+<path d="M130 580H384.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#f47230"/><text x="396.4" y="592.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">15.5</text>
+<path d="M130 598H288.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#257de0"/><text x="300.7" y="610.5" font-size="12" font-weight="700" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">9.8</text>
+<path d="M130 616H309.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00b894"/><text x="321.2" y="628.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">11.0</text>
+<text x="24" y="684" font-weight="600" fill="#191919">Scripts that listen to every block event</text>
+<path d="M130 696V1022" stroke="#c2c2c2"/>
+<text x="118" y="731" text-anchor="end" fill="#191919">Hoppers</text>
+<path d="M130 700H375.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#f47230"/><text x="387.2" y="712.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">15.0</text>
+<path d="M130 718H266.6a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#257de0"/><text x="278.6" y="730.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">8.4</text>
+<path d="M130 736H244.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00b894"/><text x="256.7" y="748.5" font-size="12" font-weight="700" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">7.1</text>
+<text x="118" y="797" text-anchor="end" fill="#191919">Redstone clocks</text>
+<path d="M130 766H371.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#f47230"/><text x="383.0" y="778.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">14.7</text>
+<path d="M130 784H290.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#257de0"/><text x="302.3" y="796.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">9.9</text>
+<path d="M130 802H211.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00b894"/><text x="223.5" y="814.5" font-size="12" font-weight="700" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">5.1</text>
+<text x="118" y="863" text-anchor="end" fill="#191919">Pistons</text>
+<path d="M130 832H409.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#f47230"/><text x="421.2" y="844.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">17.0</text>
+<path d="M130 850H363.8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#257de0"/><text x="375.8" y="862.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">14.3</text>
+<path d="M130 868H286.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00b894"/><text x="298.3" y="880.5" font-size="12" font-weight="700" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">9.6</text>
+<text x="118" y="929" text-anchor="end" fill="#191919">Water flow</text>
+<path d="M130 898H534.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#f47230"/><text x="546.5" y="910.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">24.5</text>
+<path d="M130 916H248.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#257de0"/><text x="260.2" y="928.5" font-size="12" font-weight="700" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">7.3</text>
+<path d="M130 934H293.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00b894"/><text x="305.4" y="946.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">10.0</text>
+<text x="118" y="995" text-anchor="end" fill="#191919">Crop growth</text>
+<path d="M130 964H426.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#f47230"/><text x="438.3" y="976.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">18.0</text>
+<path d="M130 982H289.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#257de0"/><text x="301.9" y="994.5" font-size="12" font-weight="700" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">9.8</text>
+<path d="M130 1000H301.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00b894"/><text x="313.9" y="1012.5" font-size="12" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">10.6</text>
+<text x="24" y="1072" font-size="12" fill="#666666">4 areas, 2,048 blocks apart. Folia: mean over its regions (crowded: the region with the mobs). Mean of 2 runs.</text></svg>

@@ -196,6 +196,33 @@ def folia():
     three('folia', '항목별 속도 (원본 Paper = 1배, 클수록 빠름)', [(a, b, ratios(vs)) for a, b, vs in rows], '배', 1, '한 월드에서 2,048블록씩 떨어진 4개 지역. 평균 틱 시간 기준(폴리아는 지역별 틱의 평균). 틱 스레드 4개, 1회 측정.', SERVERS[1:])
     three('folia-ms', '항목별 평균 틱 시간 (ms, 낮을수록 좋음)', rows, '', 1, '한 월드에서 2,048블록씩 떨어진 4개 지역. 폴리아는 지역별 틱의 평균. 틱 스레드 4개, 1회 측정.', best=min)
     print('folia', rows)
+ENGLISH = {  # every Korean text in the pictures of README.en.md
+    '항목별 성능 향상 (원본 Paper = 1배)': 'Speedup by workload (original Paper = 1x)', '항목별 속도 (원본 Paper = 1배, 클수록 빠름)': 'Speed by workload (original Paper = 1x, higher is better)',
+    ': 항목별 속도 (원본 Paper = 1배, 클수록 빠름)': ': speed by workload (original Paper = 1x, higher is better)',
+    '항목별 평균 틱 시간 (ms, 낮을수록 좋음)': 'Average tick time by workload (ms, lower is better)', '평균 틱 시간 (ms, 낮을수록 좋음)': 'average tick time (ms, lower is better)', '평균 틱 시간': 'average tick time',
+    '플레이어 1명당 몹 100마리일 때 평균 틱 시간 (ms)': 'Average tick time (ms) with 100 mobs per simulated player', '렉 없이(초당 20틱) 버틴 몹 수 (많을수록 좋음)': 'Mobs handled without lag (at 20 TPS, higher is better)',
+    '50ms: 이 선을 넘으면 렉': '50 ms: the server lags above this line', '50ms를 넘는 지점: 원본 약': 'Crosses 50 ms at: original about', 'Foldpaper 약': 'Foldpaper about',
+    '실제 접속 없이 몹만 배치. 묶음끼리 384블록 떨어져 있고 모든 몹이 항상 활동. 원본 1회, Foldpaper 3회 측정.': 'Mobs only, no real players. Groups are 384 blocks apart and all mobs are always active. Original: 1 run, Foldpaper: 3 runs.',
+    '1명분은 몹 100마리. 실제 접속 없이 40명분씩 늘려 측정. 틱 스레드 4개, 1회 측정.': '1 player stands for 100 mobs; nobody really joined. Raised in steps of 40. 4 tick threads, 1 run.',
+    '한 월드에서 2,048블록씩 떨어진 4개 지역. 평균 틱 시간 기준(폴리아는 지역별 틱의 평균). 틱 스레드 4개, 1회 측정.': '4 areas of one world, 2,048 blocks apart. From average tick times (Folia: mean over its regions). 4 tick threads, 1 run.',
+    '한 월드에서 2,048블록씩 떨어진 4개 지역. 폴리아는 지역별 틱의 평균. 틱 스레드 4개, 1회 측정.': '4 areas of one world, 2,048 blocks apart. Folia: mean over its regions. 4 tick threads, 1 run.',
+    '2,048블록씩 떨어진 4개 지역. 평균 틱 시간 기준(폴리아는 지역별 틱의 평균, 한곳은 몹이 있는 지역). 2회 평균.': '4 areas, 2,048 blocks apart. Folia: mean over its regions (crowded: the region with the mobs). Mean of 2 runs.',
+    '원본과 Foldpaper 모두 같은 플러그인과 스크립트를 넣고 비교. 평균 틱 시간 기준, 플레이어 없이 1회 측정.': 'Both servers run the same plugin and scripts. From average tick times, no players, 1 run.',
+    '한 월드의 떨어진 4개 지역. 설정마다 2회 평균, 플레이어와 플러그인 이벤트 없이 측정.': '4 distant areas of one world. Mean of 2 runs each, no players or plugin events.',
+    '평균 틱 시간 기준. 설정마다 2회 평균, 플레이어 없이 측정.': 'From average tick times. Mean of 2 runs each, no players.', '설정마다 2회 평균, 플레이어 없이 측정.': 'Mean of 2 runs each, no players.',
+    '평범한 스크립트 (처치, 데미지, 명령어, 1초 반복)': 'Ordinary scripts (kills, damage, commands, a 1-second loop)', '모든 블록 이벤트를 받는 스크립트': 'Scripts that listen to every block event',
+    '블록 (한 월드의 4개 지역)': 'Blocks (4 areas of one world)', '블록: ': 'Blocks: ', '몹: ': 'Mobs: ', '>몹<': '>Mobs<', '주민 2,000마리': '2,000 villagers', '주민, 흩어짐': 'Villagers, spread', '주민, 한곳': 'Villagers, crowded', '여러 종류의 몹': 'Mixed mobs',
+    '한 월드의 떨어진 4개 지역': '4 areas of one world', '한 월드의 4개 지역': '4 areas of one world', '4개 지역에 흩어짐': 'spread over 4 areas', '4개 월드에 분산': 'spread over 4 worlds', '4개 지역': '4 areas', '한곳에 밀집': 'crowded in one place',
+    '레드스톤 회로': 'Redstone clocks', '호퍼': 'Hoppers', '피스톤': 'Pistons', '물 흐름': 'Water flow', '작물 성장': 'Crop growth', '무작위 틱': 'random ticks', '256곳': '256 places', '16,384개': '16,384', '2,304개': '2,304',
+    '멀리 흩어짐': 'Far apart', '가까이 모임': 'Close together', '2,048블록 간격': '2,048 blocks between', '384블록 간격': '384 blocks between', '원본 (1배)': 'original (1x)', '원본 Paper': 'Paper', '원본': 'Paper', '폴리아': 'Folia', '배 빠름': 'x as fast', '배': 'x', '명분': ' players'}
+def english():
+    """the pictures again as docs/performance-*-en-{light,dark}.svg"""
+    for f in ('speedup', 'capacity', 'mobs', 'blocks', 'folia-capacity', 'folia', 'folia-ms', 'skript', 'skript-ms', 'kite-folia', 'kite-folia-ms'):
+        for name in THEMES:
+            text = open(f'{root}/docs/performance-{f}-{name}.svg').read().replace(",\'Apple SD Gothic Neo\',\'Malgun Gothic\',\'Noto Sans KR\'", '')
+            for a in sorted(ENGLISH, key=len, reverse=True): text = text.replace(a, ENGLISH[a])
+            left = re.findall('[^<>]*[가-힣][^<>]*', text); assert not left, (f, left)
+            open(f'{root}/docs/performance-{f}-en-{name}.svg', 'w').write(text)
 if __name__ == '__main__':
     folia()
     scripts('skript', 'Skript 2.17.2'); scripts('kite', 'Kite 1.7.2'); kite_folia()
@@ -204,6 +231,7 @@ if __name__ == '__main__':
     capacity()
     draw('mobs', '몹: 평균 틱 시간', mobs, '설정마다 2회 평균, 플레이어 없이 측정.')
     draw('blocks', '블록: 평균 틱 시간', blocks, '한 월드의 떨어진 4개 지역. 설정마다 2회 평균, 플레이어와 플러그인 이벤트 없이 측정.')
+    english()
     print('\nplugins listening to every event: original | api only | internals')
     for a, _, _, k in BLOCKS:
         print(a, '|', ' | '.join(f'{statistics.mean(v):.1f} ({", ".join(f"{x:.1f}" for x in v)})' for l in ('original', 'api', 'internal') if (v := values(f'blocks-events-{l}', k))))
