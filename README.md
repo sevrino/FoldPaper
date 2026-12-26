@@ -14,7 +14,7 @@
 </div>
 
 > [!WARNING]
-> **실험 단계입니다.** 실제 플레이어 접속, 포털, 커맨드 블록은 아직 테스트하지 않았습니다. 시중 플러그인은 26.3에서 Skript 2.17.2와 Kite 1.7.2만 플레이어 없이 확인했고, 26.4.1에서는 아직 확인하지 않았습니다. 운영 중인 월드에 쓰기 전에 반드시 복사본으로 시험하세요.
+> **실험 단계입니다.** 시중 플러그인은 26.3에서 Skript 2.17.2와 Kite 1.7.2만 플레이어 없이 확인했고, 26.4.1에서는 아직 확인하지 않았습니다. 운영 중인 월드에 쓰기 전에 반드시 복사본으로 시험하세요.
 
 > [!NOTE]
 > **[PaperMC/Paper](https://github.com/PaperMC/Paper)의 비공식 포크입니다.** 원본 저장소를 클론해 커밋 [`2f41c8a`](https://github.com/PaperMC/Paper/commit/2f41c8a75997fae4a1195aed684acedab2a017c4)(26.4.1 빌드 90)부터 고쳤으며, PaperMC의 공식 프로젝트가 아닙니다. 코드는 AI(Claude)의 도움을 받아 작성했습니다.
@@ -23,7 +23,7 @@
 
 | 브랜치 | 기준 Paper | 상태 |
 |---|---|---|
-| [`26.4.1`](https://github.com/sevrino/FoldPaper/tree/26.4.1) | 26.4.1 빌드 90 (베타) | 새 버전. 자동 테스트와 블록·몹·월드 로드 검사만 거침 |
+| [`26.4.1`](https://github.com/sevrino/FoldPaper/tree/26.4.1) | 26.4.1 빌드 90 (베타) | 새 버전. 자동 테스트, 블록·몹·월드 로드 검사, 실제 플레이어 접속 테스트를 거침. 시중 플러그인은 아직 확인하지 않음 |
 | [`26.3`](https://github.com/sevrino/FoldPaper/tree/26.3) | 26.3 빌드 277 | 이 문서의 성능 수치를 모두 잰 버전 |
 
 ## 목차
@@ -44,6 +44,7 @@
 - [옵션](#옵션)
 - [폴더 구성](#폴더-구성)
 - [라이선스](#라이선스)
+- [Thanks to](#thanks-to)
 
 ## 한눈에 보기
 
@@ -250,10 +251,10 @@ Kite는 폴리아와도 비교했습니다. 이벤트를 모두 받는 스크립
 | 블록 결과(호퍼, 레드스톤, 피스톤, 물) | 멀티스레딩을 끈 결과와 같음 (26.3에서는 원본 Paper와도 같음) |
 | 원본 Paper에도 있던 조명 계산 오류(`MissingPaletteEntryException`) | 고침. 오류가 기록된 서버가 6번 중 3번 → 0번 (26.3에서 확인) |
 | 월드 로드/언로드 150번 반복 | 메모리에 남은 월드 0, 실패 0 |
+| 실제 플레이어 접속, 포털, 커맨드 블록 | [@Shai0717](https://github.com/Shai0717) 님이 직접 테스트함 |
 
 아직 확인하지 못한 것:
 
-- 실제 플레이어 접속, 포털, 커맨드 블록
 - 몇 시간 이상 이어서 운영하는 경우
 - Apple M2(ARM) 외의 환경. x86에서는 실행해 보지 않았습니다.
 - 예약 틱 실행 중에 플러그인이 다른 지역의 틱을 지우거나 조회하는 경우 (단위 테스트로만 확인)
@@ -368,3 +369,9 @@ Foldpaper는 [GNU GPL v3](LICENSE)로 배포합니다. 원본 [Paper](https://gi
 | `bench/skript/config.sk` | [Skript](https://github.com/SkriptLang/Skript)의 기본 설정 파일(GPL v3) |
 
 마인크래프트 소스와 서버 파일은 Mojang의 것이며 이 저장소에 전체가 들어 있지 않습니다. 패치 파일에는 고친 부분과 그 주변 코드만 있습니다. 서버를 실행하려면 [Minecraft EULA](https://aka.ms/MinecraftEULA)에 동의해야 합니다.
+
+## Thanks to
+
+| 도와주신 분 | 테스트한 것 |
+|:---:|---|
+| <a href="https://github.com/Shai0717"><img src="https://github.com/Shai0717.png?size=160" width="80" alt="Shai0717"><br><b>@Shai0717</b></a> | ✅ 실제 플레이어 접속<br>✅ 포털<br>✅ 커맨드 블록 |
