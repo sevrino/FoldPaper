@@ -325,6 +325,7 @@ If you start the server yourself, put them before `-jar`.
 |---|---|---|
 | `-Dpaper.world-threading` | `true` | `false` turns all multithreading off |
 | `-Dpaper.world-threading.threads` | All CPU threads (at least 2) | Number of ticking threads, including the main thread. A tick is only split into as many parts as there are distant regions or worlds, so more threads help little if everything is in one place |
+| `-Dpaper.world-threading.defer-poi-searches` | `true` | When villagers and others look for beds or workstations and that data was not read yet, they look once it is, instead of stopping the server to read it. With `false` the server stops for it like the original Paper |
 | `-Dpaper.region-threading` | `true` | Region threading. `false` turns it off |
 | `-Dpaper.region-threading.min-entities` | `100` | A world with fewer entities is not split |
 | `-Dpaper.region-threading.min-blocks` | `128` | Not split with fewer chunks or block entities (such as hoppers) than this |

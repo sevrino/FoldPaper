@@ -325,6 +325,7 @@ REGIONS=false COMPUTE=false ./start.sh /서버/폴더        # 월드 분할만 
 |---|---|---|
 | `-Dpaper.world-threading` | `true` | `false`이면 멀티스레딩을 모두 끔 |
 | `-Dpaper.world-threading.threads` | CPU 스레드 전부(최소 2) | 메인 스레드를 포함한 처리 스레드 수. 틱은 떨어진 지역이나 월드의 수만큼만 나뉘므로, 모두 한곳에 있으면 늘려도 효과가 작음 |
+| `-Dpaper.world-threading.defer-poi-searches` | `true` | 주민 등이 침대나 작업대를 찾을 때 필요한 데이터를 아직 읽지 않았으면, 서버를 멈추고 읽는 대신 읽은 뒤에 찾음. `false`면 원본 Paper처럼 멈추고 읽음 |
 | `-Dpaper.region-threading` | `true` | 지역 분할. `false`이면 끔 |
 | `-Dpaper.region-threading.min-entities` | `100` | 월드의 엔티티가 이보다 적으면 지역을 나누지 않음 |
 | `-Dpaper.region-threading.min-blocks` | `128` | 청크나 블록 엔티티(호퍼 등)가 이보다 적으면 나누지 않음 |

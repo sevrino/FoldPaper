@@ -165,7 +165,7 @@ index 706f529a7d1064aad128b1ee8c82f6319daa8d01..5759ba16caa1045e1b7fd177b15a020a
  
      @Override
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java b/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
-index 4b9b5b4cb02f28978a907cc8dc5ea612e7f077bf..0e52f44294f40e080f4da17dcc29ab881bdb456e 100644
+index 4b9b5b4cb02f28978a907cc8dc5ea612e7f077bf..c9ae5ee424974b38d0f60c39f79056c7a5fb66ff 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
 @@ -120,6 +120,7 @@ public final class ChunkHolderManager {
@@ -192,7 +192,7 @@ index 4b9b5b4cb02f28978a907cc8dc5ea612e7f077bf..0e52f44294f40e080f4da17dcc29ab88
          final NewChunkHolder holder = this.getChunkHolder(chunkX, chunkZ);
          if (holder != null) {
              final PoiChunk ret = holder.getPoiChunk();
-@@ -1100,53 +1103,123 @@ public final class ChunkHolderManager {
+@@ -1100,37 +1103,95 @@ public final class ChunkHolderManager {
          return null;
      }
  
@@ -229,23 +229,6 @@ index 4b9b5b4cb02f28978a907cc8dc5ea612e7f077bf..0e52f44294f40e080f4da17dcc29ab88
 -        final AtomicBoolean isCompleted = new AtomicBoolean();
 -        final Thread waiter = Thread.currentThread();
 -        final Long poiLoadId = ChunkTaskScheduler.getNextPoiLoadId();
--        NewChunkHolder.GenericDataLoadTaskCallback loadTask = null;
--        final ReentrantAreaLock.Node ticketLock = this.ticketLockArea.lock(chunkX, chunkZ);
--        try {
--            this.addTicketAtLevel(ChunkTaskScheduler.POI_LOAD, chunkX, chunkZ, MAX_TICKET_LEVEL, poiLoadId);
--            final ReentrantAreaLock.Node schedulingLock = this.taskScheduler.schedulingLockArea.lock(chunkX, chunkZ);
--            try {
--                current = this.getOrCreateChunkHolder(chunkX, chunkZ);
--                if (null == (ret = current.getPoiChunk())) {
--                    loadTask = current.getOrLoadPoiData((final GenericDataLoadTask.TaskResult<PoiChunk, Throwable> result) -> {
--                        completed.setPlain(result.left());
--                        isCompleted.set(true);
--                        LockSupport.unpark(waiter);
--                    });
--                    final ChunkLoadTask.PoiDataLoadTask poiLoad = current.getPoiDataLoadTask();
--
--                    if (poiLoad != null) {
--                        poiLoad.raisePriority(Priority.BLOCKING);
 +        final List<PoiRead> reads = new ArrayList<>();
 +        final PoiRead requested = new PoiRead(chunkX, chunkZ);
 +        reads.add(requested);
@@ -258,11 +241,9 @@ index 4b9b5b4cb02f28978a907cc8dc5ea612e7f077bf..0e52f44294f40e080f4da17dcc29ab88
 +                        final PoiRead read = new PoiRead(x, z);
 +                        reads.add(read);
 +                        read.start();
-                     }
-                 }
--            } finally {
--                this.taskScheduler.schedulingLockArea.unlock(schedulingLock);
-             }
++                    }
++                }
++            }
 +        }
 +
 +        // Note: no need to busy wait on the chunk queue, poi load will complete off-main
@@ -275,6 +256,65 @@ index 4b9b5b4cb02f28978a907cc8dc5ea612e7f077bf..0e52f44294f40e080f4da17dcc29ab88
 +        return requested.result;
 +    }
 +
++    /** Keeps what was read for a search until it is repeated, which happens every second or two. */
++    private static final TicketType POI_SEARCH = ChunkSystemTicketType.create("chunk_system:poi_search", null, 30L * 20L, TicketType.FLAG_LOADING);
++
++    /**
++     * Starts to read those of the given area which are missing, without waiting for them.
++     *
++     * @return whether none is missing, so that they can be used without reading anything
++     */
++    public boolean requestPoiChunks(final int minChunkX, final int minChunkZ, final int maxChunkX, final int maxChunkZ) {
++        boolean ret = true;
++        for (int z = minChunkZ; z <= maxChunkZ; ++z) {
++            for (int x = minChunkX; x <= maxChunkX; ++x) {
++                final NewChunkHolder holder = this.getChunkHolder(x, z);
++                if (holder != null && holder.getPoiChunk() != null) {
++                    continue;
++                }
++                ret = false;
++                if (holder == null || holder.getPoiDataLoadTask() == null) {
++                    this.requestPoiChunk(x, z);
++                }
++            }
++        }
++        return ret;
++    }
++
++    private void requestPoiChunk(final int chunkX, final int chunkZ) {
+         NewChunkHolder.GenericDataLoadTaskCallback loadTask = null;
+         final ReentrantAreaLock.Node ticketLock = this.ticketLockArea.lock(chunkX, chunkZ);
+         try {
+-            this.addTicketAtLevel(ChunkTaskScheduler.POI_LOAD, chunkX, chunkZ, MAX_TICKET_LEVEL, poiLoadId);
++            this.addTicketAtLevel(POI_SEARCH, chunkX, chunkZ, MAX_TICKET_LEVEL, null);
+             final ReentrantAreaLock.Node schedulingLock = this.taskScheduler.schedulingLockArea.lock(chunkX, chunkZ);
+             try {
+-                current = this.getOrCreateChunkHolder(chunkX, chunkZ);
+-                if (null == (ret = current.getPoiChunk())) {
+-                    loadTask = current.getOrLoadPoiData((final GenericDataLoadTask.TaskResult<PoiChunk, Throwable> result) -> {
+-                        completed.setPlain(result.left());
+-                        isCompleted.set(true);
+-                        LockSupport.unpark(waiter);
+-                    });
+-                    final ChunkLoadTask.PoiDataLoadTask poiLoad = current.getPoiDataLoadTask();
+-
++                final NewChunkHolder holder = this.getOrCreateChunkHolder(chunkX, chunkZ);
++                if (holder.getPoiChunk() == null && holder.getPoiDataLoadTask() == null) {
++                    loadTask = holder.getOrLoadPoiData(result -> {});
++                    final ChunkLoadTask.PoiDataLoadTask poiLoad = holder.getPoiDataLoadTask();
+                     if (poiLoad != null) {
+-                        poiLoad.raisePriority(Priority.BLOCKING);
++                        poiLoad.raisePriority(Priority.HIGHER); // than chunks which are generated
+                     }
+                 }
+             } finally {
+@@ -1142,11 +1203,75 @@ public final class ChunkHolderManager {
+ 
+         if (loadTask != null) {
+             loadTask.schedule();
++        }
++    }
++
 +    private static void addToWorld(final PoiChunk chunk) {
 +        if (chunk.isLoaded()) {
 +            return;
@@ -283,17 +323,13 @@ index 4b9b5b4cb02f28978a907cc8dc5ea612e7f077bf..0e52f44294f40e080f4da17dcc29ab88
 +        final boolean scopedExclusive = !chunk.isEmpty() && io.papermc.paper.worldthreading.WorldTickCoordinator.enterScopedExclusive(chunk.world);
 +        try {
 +            chunk.load();
-         } finally {
--            this.ticketLockArea.unlock(ticketLock);
++        } finally {
 +            if (scopedExclusive) io.papermc.paper.worldthreading.WorldTickCoordinator.exitScopedExclusive();
-         }
++        }
 +    }
- 
--        if (loadTask != null) {
--            loadTask.schedule();
++
 +    private final class PoiRead {
- 
--            // Note: no need to busy wait on the chunk queue, poi load will complete off-main
++
 +        private final int chunkX;
 +        private final int chunkZ;
 +        private final Long id = ChunkTaskScheduler.getNextPoiLoadId();
@@ -325,7 +361,7 @@ index 4b9b5b4cb02f28978a907cc8dc5ea612e7f077bf..0e52f44294f40e080f4da17dcc29ab88
 +                            LockSupport.unpark(this.waiter);
 +                        });
 +                        final ChunkLoadTask.PoiDataLoadTask poiLoad = holder.getPoiDataLoadTask();
- 
++
 +                        if (poiLoad != null) {
 +                            poiLoad.raisePriority(Priority.BLOCKING);
 +                        }
@@ -336,12 +372,13 @@ index 4b9b5b4cb02f28978a907cc8dc5ea612e7f077bf..0e52f44294f40e080f4da17dcc29ab88
 +            } finally {
 +                ChunkHolderManager.this.ticketLockArea.unlock(ticketLock);
 +            }
-+
+ 
+-            // Note: no need to busy wait on the chunk queue, poi load will complete off-main
 +            if (loadTask != null) {
 +                loadTask.schedule();
 +            }
 +        }
-+
+ 
 +        private void await() {
              boolean interrupted = false;
 -            while (!isCompleted.get()) {
@@ -349,7 +386,7 @@ index 4b9b5b4cb02f28978a907cc8dc5ea612e7f077bf..0e52f44294f40e080f4da17dcc29ab88
                  interrupted |= Thread.interrupted();
                  LockSupport.park();
              }
-@@ -1154,16 +1227,13 @@ public final class ChunkHolderManager {
+@@ -1154,16 +1279,13 @@ public final class ChunkHolderManager {
              if (interrupted) {
                  Thread.currentThread().interrupt();
              }
@@ -371,7 +408,7 @@ index 4b9b5b4cb02f28978a907cc8dc5ea612e7f077bf..0e52f44294f40e080f4da17dcc29ab88
  
      void addChangedStatuses(final List<NewChunkHolder> changedFullStatus) {
          if (changedFullStatus.isEmpty()) {
-@@ -1187,8 +1257,14 @@ public final class ChunkHolderManager {
+@@ -1187,8 +1309,14 @@ public final class ChunkHolderManager {
          ((ChunkSystemServerChunkCache)this.world.getChunkSource()).moonrise$chunkHolderUnload(holder);
          PlatformHooks.get().onChunkHolderDelete(this.world, holder.vanillaChunkHolder);
          this.chunkHolders.remove(CoordinateUtils.getChunkKey(holder.chunkX, holder.chunkZ));
@@ -386,7 +423,7 @@ index 4b9b5b4cb02f28978a907cc8dc5ea612e7f077bf..0e52f44294f40e080f4da17dcc29ab88
      // note: never call while inside the chunk system, this will absolutely break everything
      public void processUnloads() {
          TickThread.ensureTickThread("Cannot unload chunks off-main");
-@@ -1482,6 +1558,7 @@ public final class ChunkHolderManager {
+@@ -1482,6 +1610,7 @@ public final class ChunkHolderManager {
      }
  
      public boolean processTicketUpdates() {
@@ -2465,6 +2502,26 @@ index 68bad6752bd313ca3ebde7fd4e3b2c46c5dee3ef..a65873bbc67d166f47d3615a59b60dfd
      public double getBaseValue(final Holder<Attribute> attribute) {
          AttributeInstance ownAttribute = this.attributes.get(attribute);
          return ownAttribute != null ? ownAttribute.getBaseValue() : this.supplier.getBaseValue(attribute);
+diff --git a/net/minecraft/world/entity/ai/behavior/AcquirePoi.java b/net/minecraft/world/entity/ai/behavior/AcquirePoi.java
+index 019a5cbef59465147cbc59e2b8580624cac379e8..790505bbedc4483c7e3a3c54af7ae04ba8aa596e 100644
+--- a/net/minecraft/world/entity/ai/behavior/AcquirePoi.java
++++ b/net/minecraft/world/entity/ai/behavior/AcquirePoi.java
+@@ -70,6 +70,7 @@ public class AcquirePoi {
+                         RandomSource random = level.getRandom();
+                         if (nextScheduledStart.longValue() == 0L) {
+                             nextScheduledStart.setValue(level.getGameTime() + random.nextInt(20));
++                            level.getPoiManager().isReadyToSearch(body.blockPosition(), SCAN_RANGE); // Paper - region threading - read ahead
+                             return false;
+                         }
+ 
+@@ -77,6 +78,7 @@ public class AcquirePoi {
+                             return false;
+                         }
+ 
++                        if (!level.getPoiManager().isReadyToSearch(body.blockPosition(), SCAN_RANGE)) return false; // Paper - region threading - do not wait for the disk
+                         nextScheduledStart.setValue(timestamp + 20L + random.nextInt(20));
+                         if (level.paperConfig().entities.behavior.stuckEntityPoiRetryDelay.enabled() && body.getNavigation().isStuck()) nextScheduledStart.add(level.paperConfig().entities.behavior.stuckEntityPoiRetryDelay.intValue()); // Paper - Next stuck check delay config
+                         PoiManager poiManager = level.getPoiManager();
 diff --git a/net/minecraft/world/entity/ai/behavior/Behavior.java b/net/minecraft/world/entity/ai/behavior/Behavior.java
 index f78464bcbf82fdc7cbf43c2ee586586b2cdfa552..01474f31923a0db00ce04f1b21a6fe2bd9b5da20 100644
 --- a/net/minecraft/world/entity/ai/behavior/Behavior.java
@@ -2659,6 +2716,18 @@ index 3adfb334068d3722329f91011c41d5e59b1956c9..402744578bdcd1a2e76bdfcf8ed23453
              if (behavior.getStatus() == Behavior.Status.RUNNING) {
                  behavior.doStop(level, body, timestamp);
              }
+diff --git a/net/minecraft/world/entity/ai/behavior/LocateHidingPlace.java b/net/minecraft/world/entity/ai/behavior/LocateHidingPlace.java
+index a28fc99af33e7eb2c1a22fa653c035bc060a1404..a2440325b831e03ec67e41b2b4a6fda79f9d3f8c 100644
+--- a/net/minecraft/world/entity/ai/behavior/LocateHidingPlace.java
++++ b/net/minecraft/world/entity/ai/behavior/LocateHidingPlace.java
+@@ -23,6 +23,7 @@ public class LocateHidingPlace {
+                 .apply(
+                     i,
+                     (walkTarget, home, hidingPlace, path, lookTarget, breedTarget, interactionTarget) -> (level, body, timestamp) -> {
++                        if (!level.getPoiManager().isReadyToSearch(body.blockPosition(), Math.max(closeEnoughDist + 1, radius))) return false; // Paper - region threading - do not wait for the disk
+                         level.getPoiManager()
+                             .find(p -> p.is(PoiTypes.HOME), blockPos -> true, body.blockPosition(), closeEnoughDist + 1, PoiManager.Occupancy.ANY)
+                             .filter(p -> p.closerToCenterThan(body.position(), closeEnoughDist))
 diff --git a/net/minecraft/world/entity/ai/behavior/OneShot.java b/net/minecraft/world/entity/ai/behavior/OneShot.java
 index d7b97e35e1aa5264f191048cb448d18d28f75ea8..73a3559714063275b36ad641c71b339338503d65 100644
 --- a/net/minecraft/world/entity/ai/behavior/OneShot.java
@@ -2691,6 +2760,18 @@ index d7b97e35e1aa5264f191048cb448d18d28f75ea8..73a3559714063275b36ad641c71b3393
              return true;
          } else {
              return false;
+diff --git a/net/minecraft/world/entity/ai/behavior/SetClosestHomeAsWalkTarget.java b/net/minecraft/world/entity/ai/behavior/SetClosestHomeAsWalkTarget.java
+index 5bd7473b0db1a87f905c01c19ddf99e3a447bcfa..88a5f83bde0c5004e489f4d538a6c9482f5297bc 100644
+--- a/net/minecraft/world/entity/ai/behavior/SetClosestHomeAsWalkTarget.java
++++ b/net/minecraft/world/entity/ai/behavior/SetClosestHomeAsWalkTarget.java
+@@ -39,6 +39,7 @@ public class SetClosestHomeAsWalkTarget {
+                         }
+ 
+                         PoiManager poiManager = level.getPoiManager();
++                        if (!poiManager.isReadyToSearch(body.blockPosition(), AcquirePoi.SCAN_RANGE)) return false; // Paper - region threading - do not wait for the disk
+                         Optional<BlockPos> closest = poiManager.findClosest(
+                             p -> p.is(PoiTypes.HOME), body.blockPosition(), AcquirePoi.SCAN_RANGE, PoiManager.Occupancy.ANY
+                         );
 diff --git a/net/minecraft/world/entity/ai/behavior/ShufflingList.java b/net/minecraft/world/entity/ai/behavior/ShufflingList.java
 index 909a44b7897bfcb250f82e0a703606d79ee22f29..b599d3ef1e5565ba5032655d5462d31a350519ff 100644
 --- a/net/minecraft/world/entity/ai/behavior/ShufflingList.java
@@ -2776,6 +2857,30 @@ index 0439543fbb25ddb974550fe9dbdaa479e330937d..07c3a307738a59a27768cd46ffb8d92d
      }
  
      public Set<WrappedGoal> getAvailableGoals() {
+diff --git a/net/minecraft/world/entity/ai/goal/GolemRandomStrollInVillageGoal.java b/net/minecraft/world/entity/ai/goal/GolemRandomStrollInVillageGoal.java
+index 89def064c0f0a92c787c3376618dc7c978338fa4..c631d9907946f2af93f87a7653fa54154f95c8d1 100644
+--- a/net/minecraft/world/entity/ai/goal/GolemRandomStrollInVillageGoal.java
++++ b/net/minecraft/world/entity/ai/goal/GolemRandomStrollInVillageGoal.java
+@@ -85,6 +85,7 @@ public class GolemRandomStrollInVillageGoal extends RandomStrollGoal {
+     private @Nullable BlockPos getRandomPoiWithinSection(final SectionPos sectionPos) {
+         ServerLevel level = (ServerLevel)this.mob.level();
+         PoiManager poiManager = level.getPoiManager();
++        if (!poiManager.isReadyToSearch(sectionPos.center(), 8)) return null; // Paper - region threading - do not wait for the disk
+         List<BlockPos> pois = poiManager.getInRange(poiType -> true, sectionPos.center(), 8, PoiManager.Occupancy.IS_OCCUPIED)
+             .map(PoiRecord::getPos)
+             .collect(Collectors.toList());
+diff --git a/net/minecraft/world/entity/ai/goal/MoveThroughVillageGoal.java b/net/minecraft/world/entity/ai/goal/MoveThroughVillageGoal.java
+index 990a48550fc285dfcbaa536c87be781e3c68195f..bd4f3c318ab3b5e84f4c3c61b7234cafbfdf5849 100644
+--- a/net/minecraft/world/entity/ai/goal/MoveThroughVillageGoal.java
++++ b/net/minecraft/world/entity/ai/goal/MoveThroughVillageGoal.java
+@@ -61,6 +61,7 @@ public class MoveThroughVillageGoal extends Goal {
+         if (!level.isCloseToVillage(pos, 6)) {
+             return false;
+         }
++        if (!level.getPoiManager().isReadyToSearch(pos, 15 + 1 + 10)) return false; // Paper - region threading - do not wait for the disk
+ 
+         Vec3 landPos = LandRandomPos.getPos(
+             this.mob,
 diff --git a/net/minecraft/world/entity/ai/goal/MoveToBlockGoal.java b/net/minecraft/world/entity/ai/goal/MoveToBlockGoal.java
 index c6e9b155c2341c13d569f28f54f0c1d2d7313676..2b5b10279409acb350d2c34359dfdff54c2f34ff 100644
 --- a/net/minecraft/world/entity/ai/goal/MoveToBlockGoal.java
@@ -2836,6 +2941,19 @@ index 2be1f8d22a3957302572817ff4451db08407cc5d..d6f92f33f5c501ccdea66ea3a25b498e
      public static final MemoryModuleType<Void> DUMMY = register("dummy");
      public static final MemoryModuleType<GlobalPos> HOME = register("home", GlobalPos.CODEC);
      public static final MemoryModuleType<GlobalPos> JOB_SITE = register("job_site", GlobalPos.CODEC);
+diff --git a/net/minecraft/world/entity/ai/sensing/NearestBedSensor.java b/net/minecraft/world/entity/ai/sensing/NearestBedSensor.java
+index 55940fbe5c6e88b27c4322cea6d971d15dfa196a..ff3caed9d271a2bbec9ebb0ea7b6f588f14bec3e 100644
+--- a/net/minecraft/world/entity/ai/sensing/NearestBedSensor.java
++++ b/net/minecraft/world/entity/ai/sensing/NearestBedSensor.java
+@@ -38,7 +38,7 @@ public class NearestBedSensor extends Sensor<Mob> {
+ 
+     @Override
+     protected void doTick(final ServerLevel level, final Mob body) {
+-        if (body.isBaby()) {
++        if (body.isBaby() && level.getPoiManager().isReadyToSearch(body.blockPosition(), AcquirePoi.SCAN_RANGE)) { // Paper - region threading - do not wait for the disk
+             this.triedCount = 0;
+             this.lastUpdate = level.getGameTime() + level.getRandom().nextInt(20);
+             PoiManager poiManager = level.getPoiManager();
 diff --git a/net/minecraft/world/entity/ai/sensing/NearestLivingEntitySensor.java b/net/minecraft/world/entity/ai/sensing/NearestLivingEntitySensor.java
 index 3578ece216827fd5d8c1206c689fc608e97b50df..2e1a03ed26f09311f8dcf58d498d4936145b949a 100644
 --- a/net/minecraft/world/entity/ai/sensing/NearestLivingEntitySensor.java
@@ -2974,10 +3092,10 @@ index 745f26d36a30a9f570bc989b97002c2723db4ba8..990efc06f233257891722f2e1c6c4140
  
      public static <T, U> BiPredicate<T, U> rememberPositives(final int invocations, final BiPredicate<T, U> predicate) {
 diff --git a/net/minecraft/world/entity/ai/village/poi/PoiManager.java b/net/minecraft/world/entity/ai/village/poi/PoiManager.java
-index 3b07e731e8d16c2b71cb55b85163029cf56fd02e..aafa22eb3f824da40ae26641eea7af6e2f0162c7 100644
+index 3b07e731e8d16c2b71cb55b85163029cf56fd02e..069743e4ff706909764dd613d8941527435e7a71 100644
 --- a/net/minecraft/world/entity/ai/village/poi/PoiManager.java
 +++ b/net/minecraft/world/entity/ai/village/poi/PoiManager.java
-@@ -82,6 +82,15 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+@@ -82,6 +82,29 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
  
      @Override
      public Optional<PoiSection> getOrLoad(final long pos) {
@@ -2987,13 +3105,27 @@ index 3b07e731e8d16c2b71cb55b85163029cf56fd02e..aafa22eb3f824da40ae26641eea7af6e
 +        return this.getOrLoad(pos, x, z, x, z);
 +    }
 +
++    /**
++     * Whether a search of {@code radius} blocks around {@code center} finds everything in memory. Otherwise what is missing is
++     * read in the background. Mobs repeat their searches all the time, so they ask this first and try again in the next tick,
++     * instead of making the whole server wait for the disk. Anything which needs its result at once does not ask.
++     */
++    public boolean isReadyToSearch(final BlockPos center, final int radius) {
++        if (!io.papermc.paper.worldthreading.WorldTickCoordinator.DEFER_POI_SEARCHES) {
++            return true;
++        }
++        return ((ca.spottedleaf.moonrise.patches.chunk_system.level.ChunkSystemServerLevel)this.world).moonrise$getChunkTaskScheduler().chunkHolderManager.requestPoiChunks(
++            (center.getX() - radius) >> 4, (center.getZ() - radius) >> 4, (center.getX() + radius) >> 4, (center.getZ() + radius) >> 4
++        );
++    }
++
 +    /** Same, but if it has to be read, those missing in the given area of chunks are read at the same time. */
 +    public Optional<PoiSection> getOrLoad(final long pos, final int minChunkX, final int minChunkZ, final int maxChunkX, final int maxChunkZ) {
 +        // Paper end - region threading
          final int chunkX = ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkSectionX(pos);
          final int chunkY = ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkSectionY(pos);
          final int chunkZ = ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkSectionZ(pos);
-@@ -95,7 +104,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+@@ -95,7 +118,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
              if (ret != null) {
                  return ret.getSectionForVanilla(chunkY);
              } else {
@@ -3002,7 +3134,7 @@ index 3b07e731e8d16c2b71cb55b85163029cf56fd02e..aafa22eb3f824da40ae26641eea7af6e
              }
          }
          // retain vanilla behavior: do not load section if out of bounds!
-@@ -195,11 +204,15 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+@@ -195,11 +218,15 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
      }
  
      public @Nullable PoiRecord add(final BlockPos pos, final Holder<PoiType> type) {
@@ -3018,7 +3150,7 @@ index 3b07e731e8d16c2b71cb55b85163029cf56fd02e..aafa22eb3f824da40ae26641eea7af6e
      }
  
      public long getCountInRange(final Predicate<Holder<PoiType>> predicate, final BlockPos center, final int radius, final PoiManager.Occupancy occupancy) {
-@@ -361,6 +374,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+@@ -361,6 +388,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
      public Optional<BlockPos> take(
          final Predicate<Holder<PoiType>> predicate, final BiPredicate<Holder<PoiType>, BlockPos> filter, final BlockPos center, final int radius
      ) {
@@ -3026,7 +3158,7 @@ index 3b07e731e8d16c2b71cb55b85163029cf56fd02e..aafa22eb3f824da40ae26641eea7af6e
          // Paper start - optimise POI lookup
          final PoiRecord record = ca.spottedleaf.moonrise.patches.poi_lookup.PoiAccess.findAnyPoiRecord(
              (PoiManager)(Object)this, predicate, filter, center, radius, (double)((long)radius * (long)radius), PoiManager.Occupancy.HAS_SPACE, ca.spottedleaf.moonrise.patches.poi_lookup.PoiAccess.LOAD_FOR_SEARCHING
-@@ -373,6 +387,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+@@ -373,6 +401,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
          record.acquireTicket();
          return Optional.of(record.getPos());
          // Paper end - optimise POI lookup
@@ -3034,7 +3166,7 @@ index 3b07e731e8d16c2b71cb55b85163029cf56fd02e..aafa22eb3f824da40ae26641eea7af6e
      }
  
      public Optional<BlockPos> getRandom(
-@@ -401,9 +416,11 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+@@ -401,9 +430,11 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
      }
  
      public boolean release(final BlockPos pos) {
@@ -3046,7 +3178,7 @@ index 3b07e731e8d16c2b71cb55b85163029cf56fd02e..aafa22eb3f824da40ae26641eea7af6e
      }
  
      public boolean exists(final BlockPos pos, final Predicate<Holder<PoiType>> predicate) {
-@@ -421,8 +438,10 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+@@ -421,8 +452,10 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
  
      public int sectionsToVillage(final SectionPos sectionPos) {
          // Paper start - rewrite chunk system
@@ -3057,7 +3189,7 @@ index 3b07e731e8d16c2b71cb55b85163029cf56fd02e..aafa22eb3f824da40ae26641eea7af6e
          // Paper end - rewrite chunk system
      }
  
-@@ -486,6 +505,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+@@ -486,6 +519,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
      }
  
      public void ensureLoadedAndValid(final LevelReader reader, final BlockPos center, final int radius) {
@@ -3065,7 +3197,7 @@ index 3b07e731e8d16c2b71cb55b85163029cf56fd02e..aafa22eb3f824da40ae26641eea7af6e
          SectionPos.aroundChunk(
                  ChunkPos.containing(center), Math.floorDiv(radius, 16), this.levelHeightAccessor.getMinSectionY(), this.levelHeightAccessor.getMaxSectionY()
              )
-@@ -494,6 +514,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+@@ -494,6 +528,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
              .map(p -> p.getFirst().chunk())
              // Paper - rewrite chunk system
              .forEach(pos -> reader.getChunk(pos.x(), pos.z(), ChunkStatus.EMPTY));
@@ -3092,6 +3224,20 @@ index 0814912f7b9e6ab1f8037006a2224b57e1ef241b..fc0d1f515a09d23de39ec07a38521f70
      }
  
      public boolean isInLove() {
+diff --git a/net/minecraft/world/entity/animal/bee/Bee.java b/net/minecraft/world/entity/animal/bee/Bee.java
+index fed07676ae1d7d8ce240e8ec8f0a2582ef45eea2..a92b0e99addbf5d9233aba2e998ddde998871131 100644
+--- a/net/minecraft/world/entity/animal/bee/Bee.java
++++ b/net/minecraft/world/entity/animal/bee/Bee.java
+@@ -1041,7 +1041,8 @@ public class Bee extends Animal implements NeutralMob {
+     private class BeeLocateHiveGoal extends Bee.BaseBeeGoal {
+         @Override
+         public boolean canBeeUse() {
+-            return Bee.this.remainingCooldownBeforeLocatingNewHive == 0 && !Bee.this.hasHive() && Bee.this.wantsToEnterHive();
++            return Bee.this.remainingCooldownBeforeLocatingNewHive == 0 && !Bee.this.hasHive() && Bee.this.wantsToEnterHive()
++                && ((ServerLevel)Bee.this.level()).getPoiManager().isReadyToSearch(Bee.this.blockPosition(), Bee.HIVE_SEARCH_DISTANCE); // Paper - region threading - do not wait for the disk
+         }
+ 
+         @Override
 diff --git a/net/minecraft/world/entity/item/PrimedTnt.java b/net/minecraft/world/entity/item/PrimedTnt.java
 index d0961a772aef797c9374af28c15282ff9761d9c9..588a4144142ff543052854936317a8e92555d3a5 100644
 --- a/net/minecraft/world/entity/item/PrimedTnt.java
@@ -3192,6 +3338,18 @@ index 16d789ffce1f645505f51a1e61944cd2bc0672c5..3c2a775cf9b06eeba20d5ff27cd3513b
      }
  
      // CraftBukkit start - a method to get all raiders
+diff --git a/net/minecraft/world/entity/raid/Raider.java b/net/minecraft/world/entity/raid/Raider.java
+index 9d242f24c37fec196f06b8ef6fa29a66b2781c68..1914c7c1e47f2d4de6e2d01632bc4bb61f52712b 100644
+--- a/net/minecraft/world/entity/raid/Raider.java
++++ b/net/minecraft/world/entity/raid/Raider.java
+@@ -506,6 +506,7 @@ public abstract class Raider extends PatrollingMonster {
+         private boolean hasSuitablePoi() {
+             ServerLevel level = (ServerLevel)this.raider.level();
+             BlockPos pos = this.raider.blockPosition();
++            if (!level.getPoiManager().isReadyToSearch(pos, AcquirePoi.SCAN_RANGE)) return false; // Paper - region threading - do not wait for the disk
+             Optional<BlockPos> homePos = level.getPoiManager()
+                 .getRandom(p -> p.is(PoiTypes.HOME), this::hasNotVisited, PoiManager.Occupancy.ANY, pos, AcquirePoi.SCAN_RANGE, this.raider.random);
+             if (homePos.isEmpty()) {
 diff --git a/net/minecraft/world/item/BucketItem.java b/net/minecraft/world/item/BucketItem.java
 index 88de6142f66f158a4425a4cc5d093fdda80b6ebb..af6352c515cfb941738995573f21c2ac110505f5 100644
 --- a/net/minecraft/world/item/BucketItem.java
