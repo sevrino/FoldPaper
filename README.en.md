@@ -19,6 +19,13 @@ Unlike Folia, it aims to **run existing Paper plugins without any changes to the
 > [!NOTE]
 > **This is an unofficial fork of [PaperMC/Paper](https://github.com/PaperMC/Paper).** It was cloned from the original repository and changed from commit [`1f0289c`](https://github.com/PaperMC/Paper/commit/1f0289c0fb4ee09305f07053638e58b2a015975c) (26.3 build 277) onwards. It is not an official PaperMC project. The code was written with the help of AI (Claude).
 
+Each Minecraft version has its own branch.
+
+| Branch | Based on Paper | State |
+|---|---|---|
+| [`26.4.1`](https://github.com/sevrino/FoldPaper/tree/26.4.1) | 26.4.1 build 90 (beta) | New. Only went through the automatic tests and the block, mob and world loading checks |
+| [`26.3`](https://github.com/sevrino/FoldPaper/tree/26.3) | 26.3 build 277 | The version on which all performance numbers in this document were measured |
+
 ## Contents
 
 - [At a glance](#at-a-glance)

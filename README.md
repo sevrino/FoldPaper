@@ -19,6 +19,13 @@
 > [!NOTE]
 > **[PaperMC/Paper](https://github.com/PaperMC/Paper)의 비공식 포크입니다.** 원본 저장소를 클론해 커밋 [`1f0289c`](https://github.com/PaperMC/Paper/commit/1f0289c0fb4ee09305f07053638e58b2a015975c)(26.3 빌드 277)부터 고쳤으며, PaperMC의 공식 프로젝트가 아닙니다. 코드는 AI(Claude)의 도움을 받아 작성했습니다.
 
+마인크래프트 버전마다 브랜치가 따로 있습니다.
+
+| 브랜치 | 기준 Paper | 상태 |
+|---|---|---|
+| [`26.4.1`](https://github.com/sevrino/FoldPaper/tree/26.4.1) | 26.4.1 빌드 90 (베타) | 새 버전. 자동 테스트와 블록·몹·월드 로드 검사만 거침 |
+| [`26.3`](https://github.com/sevrino/FoldPaper/tree/26.3) | 26.3 빌드 277 | 이 문서의 성능 수치를 모두 잰 버전 |
+
 ## 목차
 
 - [한눈에 보기](#한눈에-보기)
