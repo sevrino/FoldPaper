@@ -15,7 +15,7 @@
 > **실험 단계입니다.** 실제 플레이어 접속, 포털, 커맨드 블록은 아직 테스트하지 않았습니다. 시중 플러그인은 Skript 2.17.2와 Kite 1.7.2만 플레이어 없이 확인했습니다. 운영 중인 월드에 쓰기 전에 반드시 복사본으로 시험하세요.
 
 > [!NOTE]
-> [원본 Paper 저장소](https://github.com/PaperMC/Paper)를 클론해서 고친 것이며, PaperMC의 공식 프로젝트가 아닙니다. 코드는 AI(Claude)의 도움을 받아 작성했습니다.
+> **[PaperMC/Paper](https://github.com/PaperMC/Paper)의 비공식 포크입니다.** 원본 저장소를 클론해 커밋 [`1f0289c`](https://github.com/PaperMC/Paper/commit/1f0289c0fb4ee09305f07053638e58b2a015975c)(26.3 빌드 277)부터 고쳤으며, PaperMC의 공식 프로젝트가 아닙니다. 코드는 AI(Claude)의 도움을 받아 작성했습니다.
 
 ## 목차
 
