@@ -39,6 +39,7 @@
 - [확인한 것과 확인하지 못한 것](#확인한-것과-확인하지-못한-것)
 - [빌드](#빌드)
   - [고친 뒤 빠르게 비교하기](#고친-뒤-빠르게-비교하기)
+- [성능 측정 도구](#성능-측정-도구)
 - [실행](#실행)
 - [옵션](#옵션)
 - [폴더 구성](#폴더-구성)
@@ -288,6 +289,16 @@ python3 bench/quick.py run 이전 이후 -s mobs                # 흩어진 주�
 - 블록 결과가 빌드끼리 다르면 `RESULTS DIFFER`, 차이가 측정 오차와 구분되지 않으면 `unclear`로 표시합니다.
 - 틱 시간이 초당 20틱일 때와 다르므로 **빌드끼리 비교할 때만** 쓰세요. 이 문서의 성능 수치는 `bench/run-*.sh`처럼 초당 20틱으로 잰 것이며, 두 방식을 섞은 곳에는 "빠른 비교"라고 적었습니다.
 
+## 성능 측정 도구
+
+서버 jar 여러 개에 같은 부하를 주고 비교합니다. 결과는 표와 그래프로 나옵니다.
+
+```bash
+python3 tools/foldbench/foldbench.py run paper.jar foldpaper.jar --eula
+```
+
+플러그인으로 만들어 운영 중인 서버에서 재는 방법과 옵션은 [FoldBench 설명](tools/foldbench/README.md)에 있습니다.
+
 ## 실행
 
 ```bash
@@ -336,6 +347,7 @@ REGIONS=false COMPUTE=false ./start.sh /서버/폴더        # 월드 분할만 
 | 경로 | 내용 |
 |---|---|
 | `Paper-mt/` | 수정한 서버 소스. 마인크래프트 코드의 수정분은 `paper-server/patches/features/0038-World-and-region-threading.patch` |
+| `tools/foldbench/` | 누구나 쓸 수 있는 성능 측정 도구 |
 | `bench/` | 벤치마크와 안정성 검사, 빠른 비교(`bench/quick.py`), 결과(`bench/results`) |
 | `docs/` | [성능 측정 결과](docs/benchmarks.md)와 그래프(`bench/chart.py`로 생성) |
 | `CHANGES-world-threading.md` | 변경 내용, 측정 결과, 남은 위험 |
