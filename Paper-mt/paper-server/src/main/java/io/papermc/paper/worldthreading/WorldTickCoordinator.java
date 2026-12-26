@@ -909,6 +909,17 @@ public final class WorldTickCoordinator {
         }
     }
 
+    /**
+     * To be called before a block of a loaded chunk is changed. Changing one with physics fails on threads which do not tick
+     * worlds, but the checks for that are only reached once the block was changed, and not by every block. Changes without
+     * physics are left alone, as plugins may do them from any thread.
+     */
+    public static void checkBlockChange(final net.minecraft.world.level.block.state.BlockState from, final net.minecraft.world.level.block.state.BlockState to, final int flags) {
+        if (from != to && (flags & (net.minecraft.world.level.block.Block.UPDATE_NEIGHBORS | net.minecraft.world.level.block.Block.UPDATE_SKIP_ON_PLACE)) == net.minecraft.world.level.block.Block.UPDATE_NEIGHBORS) {
+            org.spigotmc.AsyncCatcher.catchOp("block onPlace");
+        }
+    }
+
     /** Must be called before touching {@code level}, unless the caller is known to be ticking it. */
     public static void ensureAccess(final @Nullable Level level) {
         final ServerLevel ticking = WorldTickContext.get().level;

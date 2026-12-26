@@ -3715,7 +3715,7 @@ index 1a6b7566b74f94ae08eb79ddd85316c35554d07f..655d4fc9f6658cac7b97570b583714a4
          }
  
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index d2034dfcc35c0d5b2fa16ad174999b8dd28f004f..8be5b9fef79e2640a97c9588840bd16adcc623aa 100644
+index d2034dfcc35c0d5b2fa16ad174999b8dd28f004f..68298e5414fc46f5643bd2016096dc5882d86450 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
 @@ -92,6 +92,7 @@ import org.jspecify.annotations.Nullable;
@@ -3850,7 +3850,15 @@ index d2034dfcc35c0d5b2fa16ad174999b8dd28f004f..8be5b9fef79e2640a97c9588840bd16a
              }
              blockstate.setBlock(blockState);
              blockstate.setFlags(updateFlags);
-@@ -1190,6 +1252,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1060,6 +1122,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+         }
+ 
+         LevelChunk chunk = this.getChunkAt(pos);
++        io.papermc.paper.worldthreading.WorldTickCoordinator.checkBlockChange(chunk.getBlockState(pos), blockState, updateFlags); // Paper - world threading - before anything is captured
+         Block block = blockState.getBlock();
+         // CraftBukkit start - capture blockstates
+         boolean captured = false;
+@@ -1190,6 +1253,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
  
      @Override
      public boolean destroyBlock(final BlockPos pos, boolean dropResources, final @Nullable Entity breaker, final int updateLimit, final @Nullable BlockPos source) { // Paper - Add BlockBreakBlockEvent
@@ -3858,7 +3866,7 @@ index d2034dfcc35c0d5b2fa16ad174999b8dd28f004f..8be5b9fef79e2640a97c9588840bd16a
          BlockState blockState = this.getBlockState(pos);
          if (blockState.isAir()) {
              return false;
-@@ -1271,7 +1334,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1271,7 +1335,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
          final @Block.UpdateFlags int updateFlags,
          final int updateLimit
      ) {
@@ -3868,7 +3876,7 @@ index d2034dfcc35c0d5b2fa16ad174999b8dd28f004f..8be5b9fef79e2640a97c9588840bd16a
      }
  
      @Override
-@@ -1298,8 +1362,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1298,8 +1363,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
      @Override
      public BlockState getBlockState(final BlockPos pos) {
          // CraftBukkit start - tree generation
@@ -3880,7 +3888,7 @@ index d2034dfcc35c0d5b2fa16ad174999b8dd28f004f..8be5b9fef79e2640a97c9588840bd16a
              if (previous != null) {
                  return previous.getHandle();
              }
-@@ -1490,10 +1555,40 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1490,10 +1556,40 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
      }
  
      public void addBlockEntityTicker(final TickingBlockEntity ticker) {
@@ -3922,7 +3930,7 @@ index d2034dfcc35c0d5b2fa16ad174999b8dd28f004f..8be5b9fef79e2640a97c9588840bd16a
      public void tickBlockEntities() {
          this.tickingBlockEntities = true;
          if (!this.pendingBlockEntityTickers.isEmpty()) {
-@@ -1507,12 +1602,13 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1507,12 +1603,13 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
          int tickedEntities = 0; // Paper - rewrite chunk system
          // Paper start - Fix MC-117075 use removeAll
          final it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<TickingBlockEntity> toRemove = new it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<>();
@@ -3937,7 +3945,7 @@ index d2034dfcc35c0d5b2fa16ad174999b8dd28f004f..8be5b9fef79e2640a97c9588840bd16a
                  ticker.tick();
                  // Paper start - rewrite chunk system
                  if ((++tickedEntities & 7) == 0) {
-@@ -1525,6 +1621,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1525,6 +1622,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
          // Paper start - Fix MC-117075 use removeAll
          if (!toRemove.isEmpty()) {
              this.blockEntityTickers.removeAll(toRemove);
@@ -3945,7 +3953,7 @@ index d2034dfcc35c0d5b2fa16ad174999b8dd28f004f..8be5b9fef79e2640a97c9588840bd16a
          }
          // Paper end - Fix MC-117075 use removeAll
          this.tickingBlockEntities = false;
-@@ -1706,6 +1803,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1706,6 +1804,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
      }
  
      public void setBlockEntity(final BlockEntity blockEntity) {
@@ -3953,7 +3961,7 @@ index d2034dfcc35c0d5b2fa16ad174999b8dd28f004f..8be5b9fef79e2640a97c9588840bd16a
          BlockPos pos = blockEntity.getBlockPos();
          if (this.isInValidBounds(pos)) {
              // CraftBukkit start
-@@ -1719,6 +1817,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1719,6 +1818,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
      }
  
      public void removeBlockEntity(final BlockPos pos) {
@@ -3961,7 +3969,7 @@ index d2034dfcc35c0d5b2fa16ad174999b8dd28f004f..8be5b9fef79e2640a97c9588840bd16a
          if (this.isInValidBounds(pos)) {
              this.getChunkAt(pos).removeBlockEntity(pos);
          }
-@@ -1923,7 +2022,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1923,7 +2023,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
      public abstract @Nullable Entity getEntity(int id);
  
      public @Nullable Entity getEntity(final UUID uuid) {
@@ -3970,7 +3978,7 @@ index d2034dfcc35c0d5b2fa16ad174999b8dd28f004f..8be5b9fef79e2640a97c9588840bd16a
      }
  
      public @Nullable Entity getEntityInAnyDimension(final UUID uuid) {
-@@ -2075,8 +2174,30 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -2075,8 +2175,30 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
  
      public abstract Scoreboard getScoreboard();
  
@@ -4002,7 +4010,7 @@ index d2034dfcc35c0d5b2fa16ad174999b8dd28f004f..8be5b9fef79e2640a97c9588840bd16a
              BlockPos relativePos = pos.relative(direction);
              if (this.hasChunkAt(relativePos)) {
                  BlockState state = this.getBlockState(relativePos);
-@@ -2120,7 +2241,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -2120,7 +2242,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
  
      @Override
      public RandomSource getRandom() {
@@ -4011,7 +4019,7 @@ index d2034dfcc35c0d5b2fa16ad174999b8dd28f004f..8be5b9fef79e2640a97c9588840bd16a
      }
  
      @Override
-@@ -2136,8 +2257,15 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -2136,8 +2258,15 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
      public abstract RecipeAccess recipeAccess();
  
      public BlockPos getBlockRandomPos(final int xo, final int yo, final int zo, final int yMask) {
@@ -4029,7 +4037,7 @@ index d2034dfcc35c0d5b2fa16ad174999b8dd28f004f..8be5b9fef79e2640a97c9588840bd16a
          return new BlockPos(xo + (val & 15), yo + (val >> 16 & yMask), zo + (val >> 8 & 15));
      }
  
-@@ -2149,8 +2277,22 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -2149,8 +2278,22 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
  
      @Override
      public long nextSubTickCount() {
@@ -5028,18 +5036,20 @@ index 20c26dc82d7485f9379d2b79261ccc7f22753574..5a69a57a1874423517eeea3e4c7349fb
      // Paper end - Bound treasure maps to world border
  
 diff --git a/net/minecraft/world/level/chunk/LevelChunk.java b/net/minecraft/world/level/chunk/LevelChunk.java
-index 016d0d932f4c30e4b350dff4c692edb56aeda0e6..207e30d6faa40fbca975fea882e6727703ca66e9 100644
+index 016d0d932f4c30e4b350dff4c692edb56aeda0e6..6bbb46f010870d257cd0247f1a7d043addf848ca 100644
 --- a/net/minecraft/world/level/chunk/LevelChunk.java
 +++ b/net/minecraft/world/level/chunk/LevelChunk.java
-@@ -361,6 +361,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -360,7 +360,9 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+         int localX = pos.getX() & 15;
          int localY = y & 15;
          int localZ = pos.getZ() & 15;
++        io.papermc.paper.worldthreading.WorldTickCoordinator.checkBlockChange(section.getBlockState(localX, localY, localZ), state, flags); // Paper - world threading
          BlockState oldState = section.setBlockState(localX, localY, localZ, state);
 +        io.papermc.paper.worldthreading.WorldTickContext.get().wireStrengths.forget(); // Paper - remember wire strengths
          if (oldState == state) {
              return null;
          }
-@@ -500,11 +501,17 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -500,11 +502,17 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
      }
  
      private boolean isTicking(final BlockPos pos) {
@@ -5059,7 +5069,7 @@ index 016d0d932f4c30e4b350dff4c692edb56aeda0e6..207e30d6faa40fbca975fea882e67277
      }
  
      @Override
-@@ -614,6 +621,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -614,6 +622,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
  
      // CraftBukkit start
      public void loadCallback() {
@@ -5067,7 +5077,7 @@ index 016d0d932f4c30e4b350dff4c692edb56aeda0e6..207e30d6faa40fbca975fea882e67277
          if (this.loadedTicketLevel) { LOGGER.error("Double calling chunk load!", new Throwable()); } // Paper
          // Paper start
          this.loadedTicketLevel = true;
-@@ -652,6 +660,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -652,6 +661,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
                  server.getPluginManager().callEvent(new org.bukkit.event.world.ChunkPopulateEvent(bukkitChunk));
              }
          }
@@ -5075,7 +5085,7 @@ index 016d0d932f4c30e4b350dff4c692edb56aeda0e6..207e30d6faa40fbca975fea882e67277
      }
  
      public void unloadCallback() {
-@@ -907,6 +916,17 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -907,6 +917,17 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
          }
      }
  
@@ -5093,7 +5103,7 @@ index 016d0d932f4c30e4b350dff4c692edb56aeda0e6..207e30d6faa40fbca975fea882e67277
      private <T extends BlockEntity> TickingBlockEntity createTicker(final T blockEntity, final BlockEntityTicker<T> ticker) {
          return new LevelChunk.BoundTickingBlockEntity<>(blockEntity, ticker);
      }
-@@ -915,14 +935,23 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -915,14 +936,23 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
          private final T blockEntity;
          private final BlockEntityTicker<T> ticker;
          private boolean loggedInvalidBlockState;
@@ -5117,7 +5127,7 @@ index 016d0d932f4c30e4b350dff4c692edb56aeda0e6..207e30d6faa40fbca975fea882e67277
              if (!this.blockEntity.isRemoved() && this.blockEntity.hasLevel()) {
                  BlockPos pos = this.blockEntity.getBlockPos();
                  if (LevelChunk.this.isTicking(pos)) {
-@@ -951,15 +980,11 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -951,15 +981,11 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
  
                          profiler.pop();
                      } catch (Throwable t) {
@@ -5135,7 +5145,7 @@ index 016d0d932f4c30e4b350dff4c692edb56aeda0e6..207e30d6faa40fbca975fea882e67277
          }
  
          @Override
-@@ -996,24 +1021,82 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -996,24 +1022,82 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
  
      private static class RebindableTickingBlockEntityWrapper implements TickingBlockEntity {
          private TickingBlockEntity ticker;
