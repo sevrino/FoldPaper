@@ -13,7 +13,7 @@ per second, so use this to compare builds and run-*.sh for the numbers in the RE
 """
 import argparse, itertools, os, pathlib, random, re, shutil, statistics, subprocess, sys, time
 BENCH = pathlib.Path(__file__).resolve().parent; ROOT = BENCH.parent; HOME = BENCH / 'quick'
-JAVA = ROOT / '.tools/jdk25/Contents/Home/bin/java'; BUILT = ROOT / 'Paper-mt/paper-server/build/libs/paper-server-26.3.local-SNAPSHOT.jar'
+JAVA = ROOT / '.tools/jdk25/Contents/Home/bin/java'; BUILT = ROOT / 'Paper-mt/paper-server/build/libs/paper-server-26.4.1.local-SNAPSHOT.jar'
 
 def prepare(scenario, slot):
     d = HOME / scenario / slot

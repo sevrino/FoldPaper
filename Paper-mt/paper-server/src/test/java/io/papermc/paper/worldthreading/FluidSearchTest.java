@@ -168,7 +168,7 @@ class FluidSearchTest {
             }
             final BlockPos next = pos.relative(direction);
             final BlockState nextState = search.getBlockStateIfLoaded(next);
-            if (nextState == null || !(boolean) canPassThrough.invoke(search.fluid, level, search.fluid.getFlowing(), pos, state, direction, next, nextState, nextState.getFluidState())) {
+            if (nextState == null || !(boolean) canPassThrough.invoke(search.fluid, level, pos, state, direction, next, nextState, nextState.getFluidState())) {
                 continue;
             }
             if (search.isHole(next)) {

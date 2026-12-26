@@ -7,17 +7,24 @@
 
 [한국어](README.md) | **English**
 
-**A Minecraft server based on [Paper](https://github.com/PaperMC/Paper) 26.3 (build 277), changed to tick on several threads**
+**A Minecraft server based on [Paper](https://github.com/PaperMC/Paper) 26.4.1 (build 90), changed to tick on several threads**
 
 Unlike Folia, it aims to **run existing Paper plugins without any changes to them**.
 
 </div>
 
 > [!WARNING]
-> **This is experimental.** Real players joining, portals and command blocks have not been tested yet. Of the publicly available plugins, only Skript 2.17.2 and Kite 1.7.2 have been checked, without players. Always try it on a copy before using it on a live world.
+> **This is experimental.** Real players joining, portals and command blocks have not been tested yet. Of the publicly available plugins, only Skript 2.17.2 and Kite 1.7.2 have been checked, on 26.3 and without players, and none on 26.4.1 yet. Always try it on a copy before using it on a live world.
 
 > [!NOTE]
-> **This is an unofficial fork of [PaperMC/Paper](https://github.com/PaperMC/Paper).** It was cloned from the original repository and changed from commit [`1f0289c`](https://github.com/PaperMC/Paper/commit/1f0289c0fb4ee09305f07053638e58b2a015975c) (26.3 build 277) onwards. It is not an official PaperMC project. The code was written with the help of AI (Claude).
+> **This is an unofficial fork of [PaperMC/Paper](https://github.com/PaperMC/Paper).** It was cloned from the original repository and changed from commit [`2f41c8a`](https://github.com/PaperMC/Paper/commit/2f41c8a75997fae4a1195aed684acedab2a017c4) (26.4.1 build 90) onwards. It is not an official PaperMC project. The code was written with the help of AI (Claude).
+
+Each Minecraft version has its own branch.
+
+| Branch | Based on Paper | State |
+|---|---|---|
+| [`26.4.1`](https://github.com/sevrino/FoldPaper/tree/26.4.1) | 26.4.1 build 90 (beta) | New. Only went through the automatic tests and the block, mob and world loading checks |
+| [`26.3`](https://github.com/sevrino/FoldPaper/tree/26.3) | 26.3 build 277 | The version on which all performance numbers in this document were measured |
 
 ## Contents
 
@@ -93,6 +100,9 @@ Apart from splitting the work into regions, the time threads spend waiting for e
 Skript does not gain much from this. With scripts that listen to every block event, more than half of the time goes into Skript running the scripts, and events have to run one at a time.
 
 ## Performance
+
+> [!NOTE]
+> All numbers below were **measured on 26.3**. 26.4.1 has not been measured against the original Paper. Blocks on the same 26.4.1 build with threading off and on (one run each): hoppers 9.4 → 4.8 ms, redstone 7.3 → 3.4 ms, pistons 13.7 → 8.3 ms, water 11.9 → 5.6 ms, crops 12.2 → 5.4 ms.
 
 Mean of two runs. For the number of mobs, the original was run once and Foldpaper three times.
 
@@ -233,11 +243,11 @@ Kite was also compared with Folia. With scripts that listen to every event, Foli
 
 | Checked | Result |
 |---|---|
-| Whole server test suite | 0 of 10,379 failed (22 skipped) |
+| Whole server test suite | 0 of 10,607 failed (22 skipped) |
 | Threading tests | 109 passed |
 | Duplicated or lost entities, overlapping events and missing scoreboard updates during benchmarks | 0 |
-| Block results (hoppers, redstone, pistons, water) | Same as the original |
-| Lighting error that the original Paper also has (`MissingPaletteEntryException`) | Fixed. Servers that logged it went from 3 of 6 to 0 of 6 |
+| Block results (hoppers, redstone, pistons, water) | Same as with threading turned off (on 26.3 also the same as the original Paper) |
+| Lighting error that the original Paper also has (`MissingPaletteEntryException`) | Fixed. Servers that logged it went from 3 of 6 to 0 of 6 (checked on 26.3) |
 | Loading and unloading worlds 150 times | 0 worlds left in memory, 0 failures |
 
 Not checked yet:
@@ -246,7 +256,7 @@ Not checked yet:
 - Running for more than a few hours
 - Anything other than an Apple M2 (ARM). It has not been run on x86.
 - Plugins that clear or query scheduled ticks of another region while scheduled ticks are running (only covered by unit tests)
-- Publicly available plugins other than Skript and Kite
+- Publicly available plugins on 26.4.1 (Skript and Kite were only checked on 26.3)
 - Adding and removing entities that players are watching, and computing Alternate Current redstone by region
 
 Details of the changes and the remaining risks are in [CHANGES-world-threading.md](CHANGES-world-threading.md) (in Korean).
@@ -260,7 +270,7 @@ The tests run first, and the server jar is only built if all of them pass. You n
 ./build.sh full   # whole server test suite → build (about 1 min 15 s)
 ```
 
-Result: `Paper-mt/paper-server/build/libs/paper-paperclip-26.3.local-SNAPSHOT.jar`
+Result: `Paper-mt/paper-server/build/libs/paper-paperclip-26.4.1.local-SNAPSHOT.jar`
 
 > [!NOTE]
 > In a fresh clone, run `cd Paper-mt && ./gradlew applyPatches` once before building. The Minecraft sources are not in this repository; this step downloads them and applies the patches. Running it again in a folder you have been working in can discard changes that were not turned into patches.

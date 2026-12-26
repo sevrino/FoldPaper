@@ -15,7 +15,7 @@ on:
       - labeled
   push:
     branches-ignore:
-      - ver/26.3
+      - main
 
 jobs:
   build:

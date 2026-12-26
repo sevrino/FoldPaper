@@ -2,6 +2,7 @@ package io.papermc.paper.configuration.constraint;
 
 import io.papermc.paper.configuration.type.number.DoubleOr;
 import io.papermc.paper.configuration.type.number.IntOr;
+import io.papermc.paper.configuration.type.number.LongOr;
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -11,6 +12,7 @@ import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
+import java.util.OptionalLong;
 import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.configurate.objectmapping.meta.Constraint;
@@ -87,6 +89,11 @@ public final class Constraints {
             return value -> {
                 final OptionalInt number = ((IntOr) value).value();
                 return number.isPresent() ? OptionalDouble.of(number.getAsInt()) : OptionalDouble.empty();
+            };
+        } else if (LongOr.class.isAssignableFrom(erased)) {
+            return value -> {
+                final OptionalLong number = ((LongOr) value).value();
+                return number.isPresent() ? OptionalDouble.of(number.getAsLong()) : OptionalDouble.empty();
             };
         } else if (DoubleOr.class.isAssignableFrom(erased)) {
             return value -> ((DoubleOr) value).value();

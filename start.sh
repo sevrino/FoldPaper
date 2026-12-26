@@ -6,7 +6,7 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")" && pwd)
 dir=${1:?usage: start.sh <server folder> [jvm options]}; shift
-jar=$ROOT/Paper-mt/paper-server/build/libs/paper-paperclip-26.3.local-SNAPSHOT.jar
+jar=$ROOT/Paper-mt/paper-server/build/libs/paper-paperclip-26.4.1.local-SNAPSHOT.jar
 [ -f "$jar" ] || { echo "not built yet, run ./build.sh"; exit 1; }
 cd "$dir"; mkdir -p logs
 heap=${HEAP:-4G}
