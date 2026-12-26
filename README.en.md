@@ -233,8 +233,8 @@ Kite was also compared with Folia. With scripts that listen to every event, Foli
 
 | Checked | Result |
 |---|---|
-| Whole server test suite | 0 of 10,378 failed (22 skipped) |
-| Threading tests | 108 passed |
+| Whole server test suite | 0 of 10,379 failed (22 skipped) |
+| Threading tests | 109 passed |
 | Duplicated or lost entities, overlapping events and missing scoreboard updates during benchmarks | 0 |
 | Block results (hoppers, redstone, pistons, water) | Same as the original |
 | Lighting error that the original Paper also has (`MissingPaletteEntryException`) | Fixed. Servers that logged it went from 3 of 6 to 0 of 6 |

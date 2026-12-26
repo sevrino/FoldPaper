@@ -2863,6 +2863,25 @@ index 0814912f7b9e6ab1f8037006a2224b57e1ef241b..fc0d1f515a09d23de39ec07a38521f70
      }
  
      public boolean isInLove() {
+diff --git a/net/minecraft/world/entity/item/PrimedTnt.java b/net/minecraft/world/entity/item/PrimedTnt.java
+index d0961a772aef797c9374af28c15282ff9761d9c9..588a4144142ff543052854936317a8e92555d3a5 100644
+--- a/net/minecraft/world/entity/item/PrimedTnt.java
++++ b/net/minecraft/world/entity/item/PrimedTnt.java
+@@ -105,7 +105,13 @@ public class PrimedTnt extends Entity implements TraceableEntity {
+ 
+     @Override
+     public void tick() {
+-        if (this.level().spigotConfig.maxTntTicksPerTick > 0 && ++this.level().spigotConfig.currentPrimedTnt > this.level().spigotConfig.maxTntTicksPerTick) { return; } // Spigot
++        if (this.level().spigotConfig.maxTntTicksPerTick > 0) { // Spigot
++            synchronized (this.level().regionLock) { // Paper - region threading - regions share the limit of the world
++                if (++this.level().spigotConfig.currentPrimedTnt > this.level().spigotConfig.maxTntTicksPerTick) {
++                    return;
++                }
++            }
++        }
+         this.handlePortal();
+         this.applyGravity();
+         this.move(MoverType.SELF, this.getDeltaMovement());
 diff --git a/net/minecraft/world/entity/projectile/Projectile.java b/net/minecraft/world/entity/projectile/Projectile.java
 index 089dd82e6806f4f1fbff554058dc44f15593e37f..cfee63d26473a2f94586283da08667a6a7145884 100644
 --- a/net/minecraft/world/entity/projectile/Projectile.java
@@ -5091,6 +5110,48 @@ index 1398fbba5101ee0a601a603ccd4c3e0dd4fef099..2c011b2a3944684fc72438033c2af391
      }
  
      private <T extends SavedData> CompoundTag encodeUnchecked(final SavedDataType<T> type, final SavedData data, final RegistryOps<Tag> ops) {
+diff --git a/net/minecraft/world/level/storage/loot/entries/UniformContainerBase.java b/net/minecraft/world/level/storage/loot/entries/UniformContainerBase.java
+index df3955f008acad790885ff86fc72cc9a89c7c87b..ab52c8a98f27de99c3fe9570dbfa2beccbdd877b 100644
+--- a/net/minecraft/world/level/storage/loot/entries/UniformContainerBase.java
++++ b/net/minecraft/world/level/storage/loot/entries/UniformContainerBase.java
+@@ -21,8 +21,10 @@ public abstract class UniformContainerBase extends LootPoolEntryContainer {
+     protected final int weight;
+     protected final int quality;
+     // Paper start - Configurable LootPool luck formula
+-    private Float lastLuck;
+-    private int lastWeight;
++    // Paper start - world threading - all worlds use the same loot tables, so both are always replaced together
++    private record LastWeight(float luck, int weight) {}
++    private volatile @org.jspecify.annotations.Nullable LastWeight lastWeight;
++    // Paper end - world threading
+     // Paper end - Configurable LootPool luck formula
+ 
+     protected UniformContainerBase(
+@@ -92,8 +94,9 @@ public abstract class UniformContainerBase extends LootPoolEntryContainer {
+         public int getWeight(final float luck) {
+             // Paper start - Configurable LootPool luck formula
+             // SEE: https://luckformula.emc.gs for details and data
+-            if (UniformContainerBase.this.lastLuck != null && UniformContainerBase.this.lastLuck == luck) {
+-                return lastWeight;
++            final LastWeight last = UniformContainerBase.this.lastWeight; // Paper - world threading
++            if (last != null && last.luck() == luck) {
++                return last.weight();
+             }
+             // This is vanilla
+             float qualityModifer = (float) UniformContainerBase.this.quality * luck;
+@@ -111,9 +114,9 @@ public abstract class UniformContainerBase extends LootPoolEntryContainer {
+                 // =B2 - (C2 *($B$7/100))
+                 baseWeight = Math.ceil(baseWeight - (impacted * luckModifier));
+             }
+-            UniformContainerBase.this.lastLuck = luck;
+-            UniformContainerBase.this.lastWeight = (int) Math.max(Math.floor(baseWeight), 0);
+-            return lastWeight;
++            final int weight = (int) Math.max(Math.floor(baseWeight), 0); // Paper - world threading
++            UniformContainerBase.this.lastWeight = new LastWeight(luck, weight); // Paper - world threading
++            return weight;
+             // Paper end - Configurable LootPool luck formula
+         }
+     }
 diff --git a/net/minecraft/world/scores/PlayerScores.java b/net/minecraft/world/scores/PlayerScores.java
 index 1261101fe5b3f82fdc931c01ad1bc5f2202f0c4e..e6de4e597618f50efbf464b5efbc8affd9e448c8 100644
 --- a/net/minecraft/world/scores/PlayerScores.java
