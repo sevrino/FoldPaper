@@ -107,7 +107,7 @@ Skript는 이 방법으로 크게 빨라지지 않습니다. 블록 이벤트를
 시간은 평균 틱 시간이며 낮을수록 좋습니다. 50ms를 넘으면 렉이 생깁니다. Foldpaper 값은 2026-12-26에, 원본 Paper 값은 12-24에 쟀습니다. Foldpaper 값은 모두 현재 빌드의 것이며, 측정마다 1ms쯤 흔들립니다. 몹 수는 몹만 배치해 잰 값이며, 접속 가능한 인원을 뜻하지 않습니다.
 
 <details>
-<summary><b>그래프 보기: 몹 수, 몹 항목, 블록 항목</b></summary>
+<summary><b>ms로 보기: 몹 수, 몹 항목, 블록 항목</b></summary>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/performance-capacity-dark.svg">
@@ -137,7 +137,7 @@ Skript는 이 방법으로 크게 빨라지지 않습니다. 블록 이벤트를
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/performance-folia-dark.svg">
-  <img alt="Paper, Foldpaper, 폴리아의 항목별 평균 틱 시간 비교 그래프" src="docs/performance-folia-light.svg">
+  <img alt="원본 Paper를 1배로 놓은 Foldpaper와 폴리아의 항목별 속도 그래프" src="docs/performance-folia-light.svg">
 </picture>
 
 | | Foldpaper | 폴리아 |
@@ -150,7 +150,12 @@ Skript는 이 방법으로 크게 빨라지지 않습니다. 블록 이벤트를
 1명분은 몹 100마리이며, 표의 인원은 렉 없이 버틴 몹 수입니다. 멀리 떨어진 지역에서 버티는 몹 수는 폴리아가 앞서고, 기존 플러그인을 그대로 써야 하면 Foldpaper가 맞습니다.
 
 <details>
-<summary><b>항목별 틱 시간 보기</b></summary>
+<summary><b>ms로 보기: 항목별 틱 시간</b></summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/performance-folia-ms-dark.svg">
+  <img alt="Paper, Foldpaper, 폴리아의 항목별 평균 틱 시간 비교 그래프" src="docs/performance-folia-ms-light.svg">
+</picture>
 
 | 항목 (2,048블록씩 떨어진 4개 지역) | Paper | Foldpaper | 폴리아 |
 |---|---|---|---|
@@ -180,24 +185,34 @@ Foldpaper 값은 현재 빌드로 2026-12-26에, 원본 Paper와 폴리아 값�
 
 API만 쓰는 것이 확인된 Kite 스크립트는 다른 지역을 멈추지 않고 실행됩니다. Skript는 리플렉션을 쓰므로 이벤트마다 다른 지역을 멈춥니다.
 
-<details>
-<summary><b>그래프 보기: Skript</b></summary>
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/performance-skript-dark.svg">
-  <img alt="Skript를 넣은 원본 Paper와 Foldpaper의 평균 틱 시간 비교 그래프" src="docs/performance-skript-light.svg">
+  <img alt="Skript를 넣었을 때 원본 Paper를 1배로 놓은 Foldpaper의 항목별 속도 그래프" src="docs/performance-skript-light.svg">
+</picture>
+
+<details>
+<summary><b>ms로 보기: Skript</b></summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/performance-skript-ms-dark.svg">
+  <img alt="Skript를 넣은 원본과 Foldpaper 평균 틱 시간 비교 그래프" src="docs/performance-skript-ms-light.svg">
 </picture>
 
 </details>
 
 Kite는 폴리아와도 비교했습니다. 이벤트를 모두 받는 스크립트에서는 폴리아가 호퍼, 레드스톤, 피스톤에서, Foldpaper가 물과 작물에서 앞섰습니다. 평범한 스크립트에서는 여러 종류의 몹과 호퍼만 폴리아가 앞섰습니다. 시험한 기존 스크립트 2개는 폴리아에서 그대로 쓸 수 없었습니다. [자세한 표와 조건](docs/benchmarks.md#폴리아까지-비교-kite)
 
-<details>
-<summary><b>그래프 보기: Kite와 폴리아</b></summary>
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/performance-kite-folia-dark.svg">
-  <img alt="Kite를 넣은 Paper, Foldpaper, 폴리아의 평균 틱 시간 비교 그래프" src="docs/performance-kite-folia-light.svg">
+  <img alt="Kite를 넣었을 때 원본 Paper를 1배로 놓은 Foldpaper와 폴리아의 항목별 속도 그래프" src="docs/performance-kite-folia-light.svg">
+</picture>
+
+<details>
+<summary><b>ms로 보기: Kite와 폴리아</b></summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/performance-kite-folia-ms-dark.svg">
+  <img alt="Kite를 넣은 Paper, Foldpaper, 폴리아의 평균 틱 시간 비교 그래프" src="docs/performance-kite-folia-ms-light.svg">
 </picture>
 
 </details>

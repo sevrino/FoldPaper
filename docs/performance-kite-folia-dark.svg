@@ -1,63 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1052" viewBox="0 0 760 1052" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif" font-size="13">
-<title id="t">Kite 1.7.2: 평균 틱 시간 (ms, 낮을수록 좋음)</title><desc id="d">평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 주민, 흩어짐: 원본 27.8, Foldpaper 12.0, 폴리아 13.5; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 주민, 한곳: 원본 30.0, Foldpaper 22.2, 폴리아 29.3; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 여러 종류의 몹: 원본 16.1, Foldpaper 8.9, 폴리아 8.0; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 호퍼: 원본 15.4, Foldpaper 7.1, 폴리아 5.2; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 레드스톤 회로: 원본 14.0, Foldpaper 3.7, 폴리아 4.8; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 피스톤: 원본 15.8, Foldpaper 9.7, 폴리아 10.0; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 물 흐름: 원본 24.5, Foldpaper 6.0, 폴리아 10.3; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 작물 성장: 원본 15.5, Foldpaper 9.8, 폴리아 11.0; 모든 블록 이벤트를 받는 스크립트, 호퍼: 원본 15.0, Foldpaper 8.4, 폴리아 7.1; 모든 블록 이벤트를 받는 스크립트, 레드스톤 회로: 원본 14.7, Foldpaper 9.9, 폴리아 5.1; 모든 블록 이벤트를 받는 스크립트, 피스톤: 원본 17.0, Foldpaper 14.3, 폴리아 9.6; 모든 블록 이벤트를 받는 스크립트, 물 흐름: 원본 24.5, Foldpaper 7.3, 폴리아 10.0; 모든 블록 이벤트를 받는 스크립트, 작물 성장: 원본 18.0, Foldpaper 9.8, 폴리아 10.6</desc><rect width="760" height="1052" fill="#191919"/>
-<text x="24" y="34" font-size="17" font-weight="600" fill="#efefef">Kite 1.7.2: 평균 틱 시간 (ms, 낮을수록 좋음)</text>
-<rect x="24" y="55" width="12" height="12" rx="2" fill="#e76624"/><text x="42" y="66" fill="#9c9c9c">원본 Paper</text>
-<rect x="124" y="55" width="12" height="12" rx="2" fill="#338ced"/><text x="142" y="66" fill="#9c9c9c">Foldpaper</text>
-<rect x="222" y="55" width="12" height="12" rx="2" fill="#00a888"/><text x="240" y="66" fill="#9c9c9c">폴리아</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="850" viewBox="0 0 760 850" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif" font-size="13">
+<title id="t">Kite 1.7.2: 항목별 속도 (원본 Paper = 1배, 클수록 빠름)</title><desc id="d">평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 주민, 흩어짐: Foldpaper 2.3배, 폴리아 2.1배; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 주민, 한곳: Foldpaper 1.3배, 폴리아 1.0배; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 여러 종류의 몹: Foldpaper 1.8배, 폴리아 2.0배; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 호퍼: Foldpaper 2.2배, 폴리아 3.0배; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 레드스톤 회로: Foldpaper 3.8배, 폴리아 2.9배; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 피스톤: Foldpaper 1.6배, 폴리아 1.6배; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 물 흐름: Foldpaper 4.1배, 폴리아 2.4배; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 작물 성장: Foldpaper 1.6배, 폴리아 1.4배; 모든 블록 이벤트를 받는 스크립트, 호퍼: Foldpaper 1.8배, 폴리아 2.1배; 모든 블록 이벤트를 받는 스크립트, 레드스톤 회로: Foldpaper 1.5배, 폴리아 2.9배; 모든 블록 이벤트를 받는 스크립트, 피스톤: Foldpaper 1.2배, 폴리아 1.8배; 모든 블록 이벤트를 받는 스크립트, 물 흐름: Foldpaper 3.3배, 폴리아 2.4배; 모든 블록 이벤트를 받는 스크립트, 작물 성장: Foldpaper 1.8배, 폴리아 1.7배</desc><rect width="760" height="850" fill="#191919"/>
+<text x="24" y="34" font-size="17" font-weight="600" fill="#efefef">Kite 1.7.2: 항목별 속도 (원본 Paper = 1배, 클수록 빠름)</text>
+<rect x="24" y="55" width="12" height="12" rx="2" fill="#338ced"/><text x="42" y="66" fill="#9c9c9c">Foldpaper</text>
+<rect x="124" y="55" width="12" height="12" rx="2" fill="#00a888"/><text x="142" y="66" fill="#9c9c9c">폴리아</text>
 <text x="24" y="102" font-weight="600" fill="#efefef">평범한 스크립트 (처치, 데미지, 명령어, 1초 반복)</text>
-<path d="M130 114V638" stroke="#474747"/>
-<text x="118" y="149" text-anchor="end" fill="#efefef">주민, 흩어짐</text>
-<path d="M130 118H588.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="600.9" y="130.5" font-size="12" font-weight="400" fill="#efefef">27.8</text>
-<path d="M130 136H325.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="337.4" y="148.5" font-size="12" font-weight="700" fill="#efefef">12.0</text>
-<path d="M130 154H350.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="362.3" y="166.5" font-size="12" font-weight="400" fill="#efefef">13.5</text>
-<text x="118" y="215" text-anchor="end" fill="#efefef">주민, 한곳</text>
-<path d="M130 184H626.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="638.0" y="196.5" font-size="12" font-weight="400" fill="#efefef">30.0</text>
-<path d="M130 202H496.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="508.7" y="214.5" font-size="12" font-weight="700" fill="#efefef">22.3</text>
-<path d="M130 220H614.8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="626.8" y="232.5" font-size="12" font-weight="400" fill="#efefef">29.3</text>
-<text x="118" y="281" text-anchor="end" fill="#efefef">여러 종류의 몹</text>
-<path d="M130 250H393.6a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="405.6" y="262.5" font-size="12" font-weight="400" fill="#efefef">16.1</text>
-<path d="M130 268H273.6a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="285.6" y="280.5" font-size="12" font-weight="400" fill="#efefef">8.9</text>
-<path d="M130 286H260.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="272.0" y="298.5" font-size="12" font-weight="700" fill="#efefef">8.0</text>
-<text x="118" y="347" text-anchor="end" fill="#efefef">호퍼</text>
-<path d="M130 316H383.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="395.2" y="328.5" font-size="12" font-weight="400" fill="#efefef">15.4</text>
-<path d="M130 334H243.8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="255.8" y="346.5" font-size="12" font-weight="400" fill="#efefef">7.1</text>
-<path d="M130 352H212.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="224.1" y="364.5" font-size="12" font-weight="700" fill="#efefef">5.2</text>
-<text x="118" y="413" text-anchor="end" fill="#efefef">레드스톤 회로</text>
-<path d="M130 382H359.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="371.3" y="394.5" font-size="12" font-weight="400" fill="#efefef">14.0</text>
-<path d="M130 400H187.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="199.2" y="412.5" font-size="12" font-weight="700" fill="#efefef">3.7</text>
-<path d="M130 418H205.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="217.1" y="430.5" font-size="12" font-weight="400" fill="#efefef">4.8</text>
-<text x="118" y="479" text-anchor="end" fill="#efefef">피스톤</text>
-<path d="M130 448H389.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="401.4" y="460.5" font-size="12" font-weight="400" fill="#efefef">15.8</text>
-<path d="M130 466H287.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="299.9" y="478.5" font-size="12" font-weight="700" fill="#efefef">9.7</text>
-<path d="M130 484H291.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="303.9" y="496.5" font-size="12" font-weight="400" fill="#efefef">10.0</text>
-<text x="118" y="545" text-anchor="end" fill="#efefef">물 흐름</text>
-<path d="M130 514H533.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="545.9" y="526.5" font-size="12" font-weight="400" fill="#efefef">24.5</text>
-<path d="M130 532H226.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="238.2" y="544.5" font-size="12" font-weight="700" fill="#efefef">6.0</text>
-<path d="M130 550H297.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="309.0" y="562.5" font-size="12" font-weight="400" fill="#efefef">10.3</text>
-<text x="118" y="611" text-anchor="end" fill="#efefef">작물 성장</text>
-<path d="M130 580H384.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="396.4" y="592.5" font-size="12" font-weight="400" fill="#efefef">15.5</text>
-<path d="M130 598H288.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="300.7" y="610.5" font-size="12" font-weight="700" fill="#efefef">9.8</text>
-<path d="M130 616H309.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="321.2" y="628.5" font-size="12" font-weight="400" fill="#efefef">11.0</text>
-<text x="24" y="668" font-weight="600" fill="#efefef">모든 블록 이벤트를 받는 스크립트</text>
-<path d="M130 680V1006" stroke="#474747"/>
-<text x="118" y="715" text-anchor="end" fill="#efefef">호퍼</text>
-<path d="M130 684H375.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="387.2" y="696.5" font-size="12" font-weight="400" fill="#efefef">15.0</text>
-<path d="M130 702H266.6a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="278.6" y="714.5" font-size="12" font-weight="400" fill="#efefef">8.4</text>
-<path d="M130 720H244.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="256.7" y="732.5" font-size="12" font-weight="700" fill="#efefef">7.1</text>
-<text x="118" y="781" text-anchor="end" fill="#efefef">레드스톤 회로</text>
-<path d="M130 750H371.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="383.0" y="762.5" font-size="12" font-weight="400" fill="#efefef">14.7</text>
-<path d="M130 768H290.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="302.3" y="780.5" font-size="12" font-weight="400" fill="#efefef">9.9</text>
-<path d="M130 786H211.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="223.5" y="798.5" font-size="12" font-weight="700" fill="#efefef">5.1</text>
-<text x="118" y="847" text-anchor="end" fill="#efefef">피스톤</text>
-<path d="M130 816H409.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="421.2" y="828.5" font-size="12" font-weight="400" fill="#efefef">17.0</text>
-<path d="M130 834H363.8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="375.8" y="846.5" font-size="12" font-weight="400" fill="#efefef">14.3</text>
-<path d="M130 852H286.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="298.3" y="864.5" font-size="12" font-weight="700" fill="#efefef">9.6</text>
-<text x="118" y="913" text-anchor="end" fill="#efefef">물 흐름</text>
-<path d="M130 882H534.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="546.5" y="894.5" font-size="12" font-weight="400" fill="#efefef">24.5</text>
-<path d="M130 900H248.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="260.2" y="912.5" font-size="12" font-weight="700" fill="#efefef">7.3</text>
-<path d="M130 918H293.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="305.4" y="930.5" font-size="12" font-weight="400" fill="#efefef">10.0</text>
-<text x="118" y="979" text-anchor="end" fill="#efefef">작물 성장</text>
-<path d="M130 948H426.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="438.3" y="960.5" font-size="12" font-weight="400" fill="#efefef">18.0</text>
-<path d="M130 966H289.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="301.9" y="978.5" font-size="12" font-weight="700" fill="#efefef">9.8</text>
-<path d="M130 984H301.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="313.9" y="996.5" font-size="12" font-weight="400" fill="#efefef">10.6</text>
-<text x="24" y="1040" font-size="12" fill="#9c9c9c">2,048블록씩 떨어진 4개 지역. 폴리아는 지역별 틱의 평균(한곳은 몹이 있는 지역). 틱 스레드 4개, 2회 평균.</text></svg>
+<path d="M130 114V494" stroke="#474747"/>
+<text x="118" y="140" text-anchor="end" fill="#efefef">주민, 흩어짐</text>
+<path d="M130 118H411.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="423.2" y="130.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">2.3배</text>
+<path d="M130 136H379.6a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="391.6" y="148.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">2.1배</text>
+<text x="118" y="188" text-anchor="end" fill="#efefef">주민, 한곳</text>
+<path d="M130 166H291.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="303.7" y="178.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.3배</text>
+<path d="M130 184H251.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="263.7" y="196.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.0배</text>
+<text x="118" y="236" text-anchor="end" fill="#efefef">여러 종류의 몹</text>
+<path d="M130 214H348.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="360.7" y="226.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.8배</text>
+<path d="M130 232H371.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="383.3" y="244.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">2.0배</text>
+<text x="118" y="284" text-anchor="end" fill="#efefef">호퍼</text>
+<path d="M130 262H394.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="406.2" y="274.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">2.2배</text>
+<path d="M130 280H493.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="505.1" y="292.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">3.0배</text>
+<text x="118" y="332" text-anchor="end" fill="#efefef">레드스톤 회로</text>
+<path d="M130 310H594.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="606.2" y="322.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">3.8배</text>
+<path d="M130 328H488.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="500.2" y="340.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">2.9배</text>
+<text x="118" y="380" text-anchor="end" fill="#efefef">피스톤</text>
+<path d="M130 358H325.8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="337.8" y="370.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.6배</text>
+<path d="M130 376H321.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="333.1" y="388.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.6배</text>
+<text x="118" y="428" text-anchor="end" fill="#efefef">물 흐름</text>
+<path d="M130 406H626.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="638.0" y="418.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">4.1배</text>
+<path d="M130 424H419.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="431.0" y="436.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">2.4배</text>
+<text x="118" y="476" text-anchor="end" fill="#efefef">작물 성장</text>
+<path d="M130 454H321.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="333.1" y="466.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.6배</text>
+<path d="M130 472H299.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="311.3" y="484.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.4배</text>
+<path d="M252.9 114V494" stroke="#efefef" stroke-dasharray="4 3"/><text x="252.9" y="509" text-anchor="middle" font-size="12" fill="#9c9c9c">원본 (1배)</text>
+<text x="24" y="540" font-weight="600" fill="#efefef">모든 블록 이벤트를 받는 스크립트</text>
+<path d="M130 552V788" stroke="#474747"/>
+<text x="118" y="578" text-anchor="end" fill="#efefef">호퍼</text>
+<path d="M130 556H343.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="355.7" y="568.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.8배</text>
+<path d="M130 574H383.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="395.9" y="586.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">2.1배</text>
+<text x="118" y="626" text-anchor="end" fill="#efefef">레드스톤 회로</text>
+<path d="M130 604H309.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="321.2" y="616.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.5배</text>
+<path d="M130 622H478.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="490.2" y="634.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">2.9배</text>
+<text x="118" y="674" text-anchor="end" fill="#efefef">피스톤</text>
+<path d="M130 652H272.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="284.3" y="664.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.2배</text>
+<path d="M130 670H343.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="355.0" y="682.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.8배</text>
+<text x="118" y="722" text-anchor="end" fill="#efefef">물 흐름</text>
+<path d="M130 700H536.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="548.7" y="712.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">3.3배</text>
+<path d="M130 718H425.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="437.9" y="730.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">2.4배</text>
+<text x="118" y="770" text-anchor="end" fill="#efefef">작물 성장</text>
+<path d="M130 748H351.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="363.2" y="760.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.8배</text>
+<path d="M130 766H335.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#00a888"/><text x="347.7" y="778.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.7배</text>
+<path d="M252.9 552V788" stroke="#efefef" stroke-dasharray="4 3"/><text x="252.9" y="803" text-anchor="middle" font-size="12" fill="#9c9c9c">원본 (1배)</text>
+<text x="24" y="838" font-size="12" fill="#9c9c9c">2,048블록씩 떨어진 4개 지역. 평균 틱 시간 기준(폴리아는 지역별 틱의 평균, 한곳은 몹이 있는 지역). 2회 평균.</text></svg>

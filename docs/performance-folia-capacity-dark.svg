@@ -6,11 +6,11 @@
 <rect x="222" y="55" width="12" height="12" rx="2" fill="#00a888"/><text x="240" y="66" fill="#9c9c9c">폴리아</text>
 <path d="M215 98V244" stroke="#474747"/>
 <text x="203" y="128" text-anchor="end" fill="#efefef">멀리 흩어짐</text><text x="203" y="146" text-anchor="end" font-size="12" fill="#9c9c9c">2,048블록 간격</text>
-<path d="M215 106H332.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#e76624"/><text x="344.2" y="118.5" font-size="12" font-weight="400" fill="#efefef">80명분</text>
-<path d="M215 124H513.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#338ced"/><text x="525.9" y="136.5" font-size="12" font-weight="400" fill="#efefef">200명분</text>
-<path d="M215 142H635.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#00a888"/><text x="647.1" y="154.5" font-size="12" font-weight="700" fill="#efefef">280명분</text>
+<path d="M215 106H332.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#e76624"/><text x="344.2" y="118.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">80명분</text>
+<path d="M215 124H513.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#338ced"/><text x="525.9" y="136.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">200명분</text>
+<path d="M215 142H635.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#00a888"/><text x="647.1" y="154.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">280명분</text>
 <text x="203" y="200" text-anchor="end" fill="#efefef">가까이 모임</text><text x="203" y="218" text-anchor="end" font-size="12" fill="#9c9c9c">384블록 간격</text>
-<path d="M215 178H332.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#e76624"/><text x="344.2" y="190.5" font-size="12" font-weight="400" fill="#efefef">80명분</text>
-<path d="M215 196H453.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#338ced"/><text x="465.3" y="208.5" font-size="12" font-weight="700" fill="#efefef">160명분</text>
-<path d="M215 214H332.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#00a888"/><text x="344.2" y="226.5" font-size="12" font-weight="400" fill="#efefef">80명분</text>
+<path d="M215 178H332.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#e76624"/><text x="344.2" y="190.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">80명분</text>
+<path d="M215 196H453.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#338ced"/><text x="465.3" y="208.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">160명분</text>
+<path d="M215 214H332.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#00a888"/><text x="344.2" y="226.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">80명분</text>
 <text x="24" y="274" font-size="12" fill="#9c9c9c">1명분은 몹 100마리. 실제 접속 없이 40명분씩 늘려 측정. 틱 스레드 4개, 1회 측정.</text></svg>

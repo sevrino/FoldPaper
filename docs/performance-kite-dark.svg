@@ -1,40 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="674" viewBox="0 0 760 674" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif" font-size="13">
-<title id="t">Kite 1.7.2: 평균 틱 시간 (ms, 낮을수록 좋음)</title><desc id="d">평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 호퍼: 원본 10.8, Foldpaper 6.9; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 레드스톤 회로: 원본 10.5, Foldpaper 3.3; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 피스톤: 원본 14.2, Foldpaper 8.2; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 물 흐름: 원본 22.8, Foldpaper 5.6; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 작물 성장: 원본 11.7, Foldpaper 5.4; 모든 블록 이벤트를 받는 스크립트, 호퍼: 원본 11.2, Foldpaper 10.9; 모든 블록 이벤트를 받는 스크립트, 레드스톤 회로: 원본 11.6, Foldpaper 12.5; 모든 블록 이벤트를 받는 스크립트, 피스톤: 원본 15.8, Foldpaper 17.4; 모든 블록 이벤트를 받는 스크립트, 물 흐름: 원본 24.7, Foldpaper 14.2; 모든 블록 이벤트를 받는 스크립트, 작물 성장: 원본 11.6, Foldpaper 11.7</desc><rect width="760" height="674" fill="#191919"/>
-<text x="24" y="34" font-size="17" font-weight="600" fill="#efefef">Kite 1.7.2: 평균 틱 시간 (ms, 낮을수록 좋음)</text>
-<rect x="24" y="55" width="12" height="12" rx="2" fill="#e76624"/><text x="42" y="66" fill="#9c9c9c">원본 Paper</text>
-<rect x="124" y="55" width="12" height="12" rx="2" fill="#338ced"/><text x="142" y="66" fill="#9c9c9c">Foldpaper</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="526" viewBox="0 0 760 526" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif" font-size="13">
+<title id="t">Kite 1.7.2: 항목별 속도 (원본 Paper = 1배, 클수록 빠름)</title><desc id="d">평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 호퍼: Foldpaper 1.6배; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 레드스톤 회로: Foldpaper 3.2배; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 피스톤: Foldpaper 1.7배; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 물 흐름: Foldpaper 4.1배; 평범한 스크립트 (처치, 데미지, 명령어, 1초 반복), 작물 성장: Foldpaper 2.2배; 모든 블록 이벤트를 받는 스크립트, 호퍼: Foldpaper 1.0배; 모든 블록 이벤트를 받는 스크립트, 레드스톤 회로: Foldpaper 0.9배; 모든 블록 이벤트를 받는 스크립트, 피스톤: Foldpaper 0.9배; 모든 블록 이벤트를 받는 스크립트, 물 흐름: Foldpaper 1.7배; 모든 블록 이벤트를 받는 스크립트, 작물 성장: Foldpaper 1.0배</desc><rect width="760" height="526" fill="#191919"/>
+<text x="24" y="34" font-size="17" font-weight="600" fill="#efefef">Kite 1.7.2: 항목별 속도 (원본 Paper = 1배, 클수록 빠름)</text>
+<rect x="24" y="55" width="12" height="12" rx="2" fill="#338ced"/><text x="42" y="66" fill="#9c9c9c">Foldpaper</text>
 <text x="24" y="102" font-weight="600" fill="#efefef">평범한 스크립트 (처치, 데미지, 명령어, 1초 반복)</text>
-<path d="M130 114V350" stroke="#474747"/>
-<text x="118" y="140" text-anchor="end" fill="#efefef">호퍼</text>
-<path d="M130 118H344.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="356.7" y="130.5" font-size="12" font-weight="400" fill="#efefef">10.8</text>
-<path d="M130 136H266.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="278.4" y="148.5" font-size="12" font-weight="700" fill="#efefef">6.9</text>
-<text x="118" y="188" text-anchor="end" fill="#efefef">레드스톤 회로</text>
-<path d="M130 166H338.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="350.5" y="178.5" font-size="12" font-weight="400" fill="#efefef">10.5</text>
-<path d="M130 184H192.6a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="204.6" y="196.5" font-size="12" font-weight="700" fill="#efefef">3.3</text>
-<text x="118" y="236" text-anchor="end" fill="#efefef">피스톤</text>
-<path d="M130 214H414.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="426.3" y="226.5" font-size="12" font-weight="400" fill="#efefef">14.3</text>
-<path d="M130 232H292.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="304.5" y="244.5" font-size="12" font-weight="700" fill="#efefef">8.2</text>
-<text x="118" y="284" text-anchor="end" fill="#efefef">물 흐름</text>
-<path d="M130 262H587.6a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="599.6" y="274.5" font-size="12" font-weight="400" fill="#efefef">22.8</text>
-<path d="M130 280H238.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="250.5" y="292.5" font-size="12" font-weight="700" fill="#efefef">5.6</text>
-<text x="118" y="332" text-anchor="end" fill="#efefef">작물 성장</text>
-<path d="M130 310H362.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="374.3" y="322.5" font-size="12" font-weight="400" fill="#efefef">11.7</text>
-<path d="M130 328H234.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="246.5" y="340.5" font-size="12" font-weight="700" fill="#efefef">5.4</text>
-<text x="24" y="380" font-weight="600" fill="#efefef">모든 블록 이벤트를 받는 스크립트</text>
-<path d="M130 392V628" stroke="#474747"/>
-<text x="118" y="418" text-anchor="end" fill="#efefef">호퍼</text>
-<path d="M130 396H352.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="364.2" y="408.5" font-size="12" font-weight="400" fill="#efefef">11.2</text>
-<path d="M130 414H346.6a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="358.6" y="426.5" font-size="12" font-weight="700" fill="#efefef">10.9</text>
-<text x="118" y="466" text-anchor="end" fill="#efefef">레드스톤 회로</text>
-<path d="M130 444H361.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="373.5" y="456.5" font-size="12" font-weight="700" fill="#efefef">11.6</text>
-<path d="M130 462H378.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="390.3" y="474.5" font-size="12" font-weight="400" fill="#efefef">12.5</text>
-<text x="118" y="514" text-anchor="end" fill="#efefef">피스톤</text>
-<path d="M130 492H445.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="457.5" y="504.5" font-size="12" font-weight="700" fill="#efefef">15.8</text>
-<path d="M130 510H478.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="490.1" y="522.5" font-size="12" font-weight="400" fill="#efefef">17.4</text>
-<text x="118" y="562" text-anchor="end" fill="#efefef">물 흐름</text>
-<path d="M130 540H626.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="638.0" y="552.5" font-size="12" font-weight="400" fill="#efefef">24.7</text>
-<path d="M130 558H413.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="425.3" y="570.5" font-size="12" font-weight="700" fill="#efefef">14.2</text>
-<text x="118" y="610" text-anchor="end" fill="#efefef">작물 성장</text>
-<path d="M130 588H359.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#e76624"/><text x="371.9" y="600.5" font-size="12" font-weight="700" fill="#efefef">11.6</text>
-<path d="M130 606H362.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="374.3" y="618.5" font-size="12" font-weight="400" fill="#efefef">11.7</text>
-<text x="24" y="662" font-size="12" fill="#9c9c9c">한 월드의 떨어진 4개 지역. 플레이어 없이 1회 측정.</text></svg>
+<path d="M130 114V260" stroke="#474747"/>
+<text x="118" y="131" text-anchor="end" fill="#efefef">호퍼</text>
+<path d="M130 118H315.8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="327.8" y="130.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.6배</text>
+<text x="118" y="161" text-anchor="end" fill="#efefef">레드스톤 회로</text>
+<path d="M130 148H515.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="527.0" y="160.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">3.2배</text>
+<text x="118" y="191" text-anchor="end" fill="#efefef">피스톤</text>
+<path d="M130 178H337.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="349.0" y="190.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.7배</text>
+<text x="118" y="221" text-anchor="end" fill="#efefef">물 흐름</text>
+<path d="M130 208H626.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="638.0" y="220.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">4.1배</text>
+<text x="118" y="251" text-anchor="end" fill="#efefef">작물 성장</text>
+<path d="M130 238H391.6a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="403.6" y="250.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">2.2배</text>
+<path d="M251.9 114V260" stroke="#efefef" stroke-dasharray="4 3"/><text x="251.9" y="275" text-anchor="middle" font-size="12" fill="#9c9c9c">원본 (1배)</text>
+<text x="24" y="306" font-weight="600" fill="#efefef">모든 블록 이벤트를 받는 스크립트</text>
+<path d="M130 318V464" stroke="#474747"/>
+<text x="118" y="335" text-anchor="end" fill="#efefef">호퍼</text>
+<path d="M130 322H251.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="263.0" y="334.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.0배</text>
+<text x="118" y="365" text-anchor="end" fill="#efefef">레드스톤 회로</text>
+<path d="M130 352H239.8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="259.9" y="364.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">0.9배</text>
+<text x="118" y="395" text-anchor="end" fill="#efefef">피스톤</text>
+<path d="M130 382H236.6a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="259.9" y="394.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">0.9배</text>
+<text x="118" y="425" text-anchor="end" fill="#efefef">물 흐름</text>
+<path d="M130 412H338.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="350.1" y="424.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.7배</text>
+<text x="118" y="455" text-anchor="end" fill="#efefef">작물 성장</text>
+<path d="M130 442H246.6a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H130z" fill="#338ced"/><text x="259.9" y="454.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">1.0배</text>
+<path d="M251.9 318V464" stroke="#efefef" stroke-dasharray="4 3"/><text x="251.9" y="479" text-anchor="middle" font-size="12" fill="#9c9c9c">원본 (1배)</text>
+<text x="24" y="514" font-size="12" fill="#9c9c9c">원본과 Foldpaper 모두 같은 플러그인과 스크립트를 넣고 비교. 평균 틱 시간 기준, 플레이어 없이 1회 측정.</text></svg>

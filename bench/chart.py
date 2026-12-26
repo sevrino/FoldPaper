@@ -1,4 +1,4 @@
-"""Draws docs/performance-{speedup,capacity,mobs,blocks,folia,folia-capacity,skript,kite,kite-folia}-{light,dark}.svg from bench/results and prints the numbers. Usage: python3 bench/chart.py"""
+"""Draws docs/performance-{speedup,capacity,mobs,blocks,folia,folia-capacity,skript,kite,kite-folia}-{light,dark}.svg and -ms versions of the last ones with the time per tick from bench/results and prints the numbers. Usage: python3 bench/chart.py"""
 import glob, os, re, statistics
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MOBS = [('주민 2,000마리', '4개 월드에 분산', '', 'spread'), ('주민 2,000마리', '한 월드의 떨어진 4개 지역', 'single-', 'spread'),
@@ -103,25 +103,33 @@ def capacity():
         o.append(f'<text x="24" y="{H-14}" font-size="12" fill="{t["muted"]}">실제 접속 없이 몹만 배치. 묶음끼리 384블록 떨어져 있고 모든 몹이 항상 활동. 원본 1회, Foldpaper 3회 측정.</text></svg>')
         open(f'{root}/docs/performance-capacity-{name}.svg', 'w').write('\n'.join(o))
 SERVERS = [('base', '원본 Paper', 'old'), ('mt', 'Foldpaper', 'new'), ('folia', '폴리아', 'folia')]
-def three(file, title, rows, unit, digits, better, note):
-    """one group per row with a bar for each of SERVERS; the best of each group is bold"""
-    bar, group = 16, 3 * 18 + 18
-    H = TOP + group * len(rows) + 30
+def ratios(vs):
+    """how many times as fast as the original the others are, from the time per tick of each"""
+    return [vs[0] / v for v in vs[1:]]
+def original(x, y1, y2, t):
+    """the line which the original would reach"""
+    return (f'<path d="M{x(1):.1f} {y1}V{y2}" stroke="{t["ink"]}" stroke-dasharray="4 3"/>'
+            f'<text x="{x(1):.1f}" y="{y2+15}" text-anchor="middle" font-size="12" fill="{t["muted"]}">원본 (1배)</text>')
+def three(file, title, rows, unit, digits, note, servers=SERVERS, best=max):
+    """one group per row with a bar for each server; the best of each group is bold. Without the original, the values are ratios to it"""
+    bar, group = 16, 18 * len(servers) + 18; relative = len(servers) < len(SERVERS)
+    H = TOP + group * len(rows) + (46 if relative else 30)
     top = max(v for _, _, vs in rows for v in vs) * 1.12
     x = lambda v: X0 + (X1 - X0) * v / top
     show = lambda v: f'{v + 1e-9:.{digits}f}{unit}'  # rounds 7.35 up
     for name, t in THEMES.items():
-        o = head(title, W, H, t, '; '.join(f'{a} {b}: ' + ', '.join(f'{s} {show(v)}' for (_, s, _), v in zip(SERVERS, vs)) for a, b, vs in rows))
-        for lx, (_, s, c) in zip((24, 124, 222), SERVERS):
+        o = head(title, W, H, t, '; '.join(f'{a} {b}: ' + ', '.join(f'{s} {show(v)}' for (_, s, _), v in zip(servers, vs)) for a, b, vs in rows))
+        for lx, (_, s, c) in zip((24, 124, 222), servers):
             o.append(f'<rect x="{lx}" y="55" width="12" height="12" rx="2" fill="{t[c]}"/><text x="{lx+18}" y="66" fill="{t["muted"]}">{s}</text>')
         o.append(f'<path d="M{X0} {TOP-14}V{TOP + group * len(rows) - 12}" stroke="{t["base"]}"/>')
         for i, (a, b, vs) in enumerate(rows):
             y = TOP - 6 + group * i
-            o.append(f'<text x="{X0-12}" y="{y+22}" text-anchor="end" fill="{t["ink"]}">{a}</text><text x="{X0-12}" y="{y+40}" text-anchor="end" font-size="12" fill="{t["muted"]}">{b}</text>')
+            o.append(f'<text x="{X0-12}" y="{y+9*len(servers)-5}" text-anchor="end" fill="{t["ink"]}">{a}</text><text x="{X0-12}" y="{y+9*len(servers)+13}" text-anchor="end" font-size="12" fill="{t["muted"]}">{b}</text>')
             for k, v in enumerate(vs):
                 yy = y + 18 * k
-                o.append(f'<path d="M{X0} {yy}H{x(v)-4:.1f}a4 4 0 0 1 4 4v{bar-8}a4 4 0 0 1 -4 4H{X0}z" fill="{t[SERVERS[k][2]]}"/>'
-                         f'<text x="{x(v)+8:.1f}" y="{yy+12.5}" font-size="12" font-weight="{700 if v == better(vs) else 400}" fill="{t["ink"]}">{show(v)}</text>')
+                o.append(f'<path d="M{X0} {yy}H{x(v)-4:.1f}a4 4 0 0 1 4 4v{bar-8}a4 4 0 0 1 -4 4H{X0}z" fill="{t[servers[k][2]]}"/>'
+                         f'<text x="{x(v)+8:.1f}" y="{yy+12.5}" font-size="12" font-weight="{700 if v == best(vs) else 400}" fill="{t["ink"]}" stroke="{t["bg"]}" stroke-width="4" paint-order="stroke">{show(v)}</text>')
+        if relative: o.append(original(x, TOP-14, TOP + group * len(rows) - 12, t))
         o.append(f'<text x="24" y="{H-12}" font-size="12" fill="{t["muted"]}">{note}</text></svg>')
         open(f'{root}/docs/performance-{file}-{name}.svg', 'w').write('\n'.join(o))
 def scripts(file, plugin):
@@ -130,7 +138,7 @@ def scripts(file, plugin):
         return float(re.search(rf'^{item}.*?avg=([\d.]+)', open(f'{root}/bench/results/{file}-{kind}-{label}.txt').read(), re.M)[1])
     groups = [(title, [(a, [tick(kind, l, k) for l in ('original', 'threaded')]) for a, _, _, k in BLOCKS])
               for title, kind in (('평범한 스크립트 (처치, 데미지, 명령어, 1초 반복)', 'typical'), ('모든 블록 이벤트를 받는 스크립트', 'blocks'))]
-    grouped(file, f'{plugin}: 평균 틱 시간 (ms, 낮을수록 좋음)', groups, '한 월드의 떨어진 4개 지역. 플레이어 없이 1회 측정.')
+    grouped(file, plugin, groups, '원본과 Foldpaper 모두 같은 플러그인과 스크립트를 넣고 비교. 평균 틱 시간 기준, 플레이어 없이 1회 측정.')
     print(file, groups)
 def kite_folia():
     """Kite on all three servers, with scripts changed to run on Folia too; the mean of two rounds"""
@@ -142,18 +150,22 @@ def kite_folia():
     blocks = [('호퍼', 'hoppers'), ('레드스톤 회로', 'redstone'), ('피스톤', 'pistons'), ('물 흐름', 'water'), ('작물 성장', 'crops')]
     groups = [(title, [(a, [tick(kind, k, i) for k, _, _ in SERVERS]) for a, i in items])
               for title, kind, items in (('평범한 스크립트 (처치, 데미지, 명령어, 1초 반복)', 'typical', mobs + blocks), ('모든 블록 이벤트를 받는 스크립트', 'events', blocks))]
-    grouped('kite-folia', 'Kite 1.7.2: 평균 틱 시간 (ms, 낮을수록 좋음)', groups, '2,048블록씩 떨어진 4개 지역. 폴리아는 지역별 틱의 평균(한곳은 몹이 있는 지역). 틱 스레드 4개, 2회 평균.')
+    grouped('kite-folia', 'Kite 1.7.2', groups, '2,048블록씩 떨어진 4개 지역. 평균 틱 시간 기준(폴리아는 지역별 틱의 평균, 한곳은 몹이 있는 지역). 2회 평균.')
     print('kite-folia', groups)
-def grouped(file, title_, groups, note):
-    """rows of bars for the first 2 or all 3 of SERVERS, grouped under headings; the best of each row is bold"""
-    servers = SERVERS[:len(groups[0][1][0][1])]
+def grouped(file, title_, groups, note, ms=False):
+    """rows of bars for Foldpaper and maybe Folia, how many times as fast as the original, grouped under headings; the best of each row is bold. With ms, the time per tick of all servers"""
+    if not ms:
+        grouped(file + '-ms', title_ + ': 평균 틱 시간 (ms, 낮을수록 좋음)', groups, note, True)
+        title_ += ': 항목별 속도 (원본 Paper = 1배, 클수록 빠름)'; groups = [(title, [(a, ratios(vs)) for a, vs in d]) for title, d in groups]
+    servers = SERVERS[0 if ms else 1:][:len(groups[0][1][0][1])]
+    best, show = (min, lambda v: f'{v + 1e-9:.1f}') if ms else (max, lambda v: f'{v:.1f}배')
     row = 12 + 18 * len(servers)
-    H = 84 + sum(38 + row * len(d) for _, d in groups) + 34
+    H = 84 + sum(54 + row * len(d) for _, d in groups) + 34
     left = 130
     top = max(v for _, d in groups for _, vs in d for v in vs) * 1.12
     x = lambda v: left + (X1 - left) * v / top
     for name, t in THEMES.items():
-        o = head(title_, W, H, t, '; '.join(f'{title}, {a}: ' + ', '.join(f'{n} {v:.1f}' for n, v in zip(('원본', 'Foldpaper', '폴리아'), vs)) for title, d in groups for a, vs in d))
+        o = head(title_, W, H, t, '; '.join(f'{title}, {a}: ' + ', '.join(f'{s} {show(v)}' for (_, s, _), v in zip(servers, vs)) for title, d in groups for a, vs in d))
         for lx, (_, s, c) in zip((24, 124, 222), servers):
             o.append(f'<rect x="{lx}" y="55" width="12" height="12" rx="2" fill="{t[c]}"/><text x="{lx+18}" y="66" fill="{t["muted"]}">{s}</text>')
         y = 84
@@ -164,10 +176,11 @@ def grouped(file, title_, groups, note):
                 o.append(f'<text x="{left-12}" y="{y+4+9*len(servers)}" text-anchor="end" fill="{t["ink"]}">{a}</text>')
                 for k, v in enumerate(vs):
                     yy = y + 18 * k
-                    o.append(f'<path d="M{left} {yy}H{x(v)-4:.1f}a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H{left}z" fill="{t[SERVERS[k][2]]}"/>'
-                             f'<text x="{x(v)+8:.1f}" y="{yy+12.5}" font-size="12" font-weight="{700 if v == min(vs) else 400}" fill="{t["ink"]}">{v + 1e-9:.1f}</text>')
+                    o.append(f'<path d="M{left} {yy}H{x(v)-4:.1f}a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H{left}z" fill="{t[servers[k][2]]}"/>'
+                             f'<text x="{x(1 if not ms and .85 < v < 1 else v)+8:.1f}" y="{yy+12.5}" font-size="12" font-weight="{700 if v == best(vs) and len(vs) > 1 else 400}" fill="{t["ink"]}" stroke="{t["bg"]}" stroke-width="4" paint-order="stroke">{show(v)}</text>')
                 y += row
-            y += 4
+            if not ms: o.append(original(x, y - row * len(d) - 4, y - 8, t))
+            y += 20
         o.append(f'<text x="24" y="{H-12}" font-size="12" fill="{t["muted"]}">{note}</text></svg>')
         open(f'{root}/docs/performance-{file}-{name}.svg', 'w').write('\n'.join(o))
 def folia():
@@ -177,10 +190,11 @@ def folia():
     def tick(k, item):  # the region with the mobs if all are in one, as Folia's average includes the empty ones
         return float(re.search(rf'^{item}: .*?{"slowest region" if k == "folia" and item.endswith("dense") else "avg"}=([\d.]+)', text['areas', k], re.M)[1])
     three('folia-capacity', '렉 없이(초당 20틱) 버틴 몹 수 (많을수록 좋음)', [(a, b, [kept(f'{d}-{k}') for k, _, _ in SERVERS]) for a, b, d in (('멀리 흩어짐', '2,048블록 간격', 'far'), ('가까이 모임', '384블록 간격', 'near'))],
-          '명분', 0, max, '1명분은 몹 100마리. 실제 접속 없이 40명분씩 늘려 측정. 틱 스레드 4개, 1회 측정.')
+          '명분', 0, '1명분은 몹 100마리. 실제 접속 없이 40명분씩 늘려 측정. 틱 스레드 4개, 1회 측정.')
     rows = [(a, b, [tick(k, i) for k, _, _ in SERVERS]) for a, b, i in (('주민 2,000마리', '4개 지역에 흩어짐', 'villagers spread'), ('주민 2,000마리', '한곳에 밀집', 'villagers dense'), ('여러 종류의 몹', '4개 지역', 'mixed'),
             ('호퍼', '16,384개', 'hoppers'), ('레드스톤 회로', '2,304개', 'redstone'), ('피스톤', '2,304개', 'pistons'), ('물 흐름', '256곳', 'water'), ('작물 성장', '무작위 틱', 'crops'))]
-    three('folia', '항목별 평균 틱 시간 (ms, 낮을수록 좋음)', rows, '', 1, min, '한 월드에서 2,048블록씩 떨어진 4개 지역. 폴리아는 지역별 틱의 평균. 틱 스레드 4개, 1회 측정.')
+    three('folia', '항목별 속도 (원본 Paper = 1배, 클수록 빠름)', [(a, b, ratios(vs)) for a, b, vs in rows], '배', 1, '한 월드에서 2,048블록씩 떨어진 4개 지역. 평균 틱 시간 기준(폴리아는 지역별 틱의 평균). 틱 스레드 4개, 1회 측정.', SERVERS[1:])
+    three('folia-ms', '항목별 평균 틱 시간 (ms, 낮을수록 좋음)', rows, '', 1, '한 월드에서 2,048블록씩 떨어진 4개 지역. 폴리아는 지역별 틱의 평균. 틱 스레드 4개, 1회 측정.', best=min)
     print('folia', rows)
 if __name__ == '__main__':
     folia()

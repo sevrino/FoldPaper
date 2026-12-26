@@ -184,12 +184,22 @@ Foldpaper 값은 2026-12-26에 잰 것이고, 원본 Paper 값은 12-24에 잰 �
 
 세 서버를 같은 날(2026-12-25) 차례로 잰 값이고, 초당 19.45틱 이상을 유지한 가장 큰 단계입니다. 40명분씩 늘리므로 눈금이 거칩니다. 전날(12-24, 최적화 전 빌드) 잰 값은 세 서버 모두 더 높았습니다(멀 때 120, 240, 280명분, 가까울 때 120, 240, 120명분). 이날 Foldpaper는 가까울 때 200명분에서 초당 19.40틱으로 기준에 조금 못 미쳤습니다. 12-24의 결과 파일은 `bench/results/before-block-opt/compare-12-24`에 있습니다.
 
-**평균 틱 시간**, 2,048블록씩 떨어진 4개 지역
+**항목별 속도와 평균 틱 시간**, 2,048블록씩 떨어진 4개 지역
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="performance-folia-dark.svg">
-  <img alt="Paper, Foldpaper, 폴리아의 항목별 평균 틱 시간 비교 그래프" src="performance-folia-light.svg">
+  <img alt="원본 Paper를 1배로 놓은 Foldpaper와 폴리아의 항목별 속도 그래프" src="performance-folia-light.svg">
 </picture>
+
+<details>
+<summary><b>ms로 보기</b></summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="performance-folia-ms-dark.svg">
+  <img alt="Paper, Foldpaper, 폴리아의 항목별 평균 틱 시간 비교 그래프" src="performance-folia-ms-light.svg">
+</picture>
+
+</details>
 
 | 항목 | Paper | Foldpaper | 폴리아 |
 |---|---|---|---|
@@ -215,13 +225,33 @@ Paper와 폴리아는 12-25에, Foldpaper는 12-26에 잰 값입니다. 12-25에
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="performance-kite-dark.svg">
-  <img alt="Kite를 넣은 원본 Paper와 Foldpaper의 평균 틱 시간 비교 그래프" src="performance-kite-light.svg">
+  <img alt="Kite를 넣었을 때 원본 Paper를 1배로 놓은 Foldpaper의 항목별 속도 그래프" src="performance-kite-light.svg">
 </picture>
+
+<details>
+<summary><b>ms로 보기</b></summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="performance-kite-ms-dark.svg">
+  <img alt="Kite를 넣은 원본과 Foldpaper 평균 틱 시간 비교 그래프" src="performance-kite-ms-light.svg">
+</picture>
+
+</details>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="performance-skript-dark.svg">
-  <img alt="Skript를 넣은 원본 Paper와 Foldpaper의 평균 틱 시간 비교 그래프" src="performance-skript-light.svg">
+  <img alt="Skript를 넣었을 때 원본 Paper를 1배로 놓은 Foldpaper의 항목별 속도 그래프" src="performance-skript-light.svg">
 </picture>
+
+<details>
+<summary><b>ms로 보기</b></summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="performance-skript-ms-dark.svg">
+  <img alt="Skript를 넣은 원본과 Foldpaper 평균 틱 시간 비교 그래프" src="performance-skript-ms-light.svg">
+</picture>
+
+</details>
 
 Foldpaper 값은 현재 빌드로 2026-12-26에 다시 잰 것이고, 원본 값은 그 전에 잰 것입니다. 한 번씩 측정했습니다.
 
@@ -236,8 +266,18 @@ Kite 1.7.2는 폴리아도 지원하므로 세 서버에서 같은 스크립트�
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="performance-kite-folia-dark.svg">
-  <img alt="Kite를 넣은 Paper, Foldpaper, 폴리아의 평균 틱 시간 비교 그래프" src="performance-kite-folia-light.svg">
+  <img alt="Kite를 넣었을 때 원본 Paper를 1배로 놓은 Foldpaper와 폴리아의 항목별 속도 그래프" src="performance-kite-folia-light.svg">
 </picture>
+
+<details>
+<summary><b>ms로 보기</b></summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="performance-kite-folia-ms-dark.svg">
+  <img alt="Kite를 넣은 Paper, Foldpaper, 폴리아의 평균 틱 시간 비교 그래프" src="performance-kite-folia-ms-light.svg">
+</picture>
+
+</details>
 
 | 스크립트 | 항목 | Paper | Foldpaper | 폴리아 |
 |---|---|---|---|---|

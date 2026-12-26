@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="718" viewBox="0 0 760 718" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif" font-size="13">
+<title id="t">항목별 평균 틱 시간 (ms, 낮을수록 좋음)</title><desc id="d">주민 2,000마리 4개 지역에 흩어짐: 원본 Paper 29.3, Foldpaper 12.1, 폴리아 12.6; 주민 2,000마리 한곳에 밀집: 원본 Paper 30.6, Foldpaper 22.5, 폴리아 30.5; 여러 종류의 몹 4개 지역: 원본 Paper 13.6, Foldpaper 9.8, 폴리아 6.4; 호퍼 16,384개: 원본 Paper 11.4, Foldpaper 7.3, 폴리아 4.2; 레드스톤 회로 2,304개: 원본 Paper 11.9, Foldpaper 3.2, 폴리아 4.1; 피스톤 2,304개: 원본 Paper 15.6, Foldpaper 9.5, 폴리아 8.3; 물 흐름 256곳: 원본 Paper 23.6, Foldpaper 5.8, 폴리아 9.7; 작물 성장 무작위 틱: 원본 Paper 16.2, Foldpaper 8.5, 폴리아 7.7</desc><rect width="760" height="718" fill="#191919"/>
+<text x="24" y="34" font-size="17" font-weight="600" fill="#efefef">항목별 평균 틱 시간 (ms, 낮을수록 좋음)</text>
+<rect x="24" y="55" width="12" height="12" rx="2" fill="#e76624"/><text x="42" y="66" fill="#9c9c9c">원본 Paper</text>
+<rect x="124" y="55" width="12" height="12" rx="2" fill="#338ced"/><text x="142" y="66" fill="#9c9c9c">Foldpaper</text>
+<rect x="222" y="55" width="12" height="12" rx="2" fill="#00a888"/><text x="240" y="66" fill="#9c9c9c">폴리아</text>
+<path d="M215 98V676" stroke="#474747"/>
+<text x="203" y="128" text-anchor="end" fill="#efefef">주민 2,000마리</text><text x="203" y="146" text-anchor="end" font-size="12" fill="#9c9c9c">4개 지역에 흩어짐</text>
+<path d="M215 106H618.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#e76624"/><text x="630.0" y="118.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">29.3</text>
+<path d="M215 124H379.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#338ced"/><text x="391.4" y="136.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">12.1</text>
+<path d="M215 142H386.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#00a888"/><text x="398.3" y="154.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">12.6</text>
+<text x="203" y="200" text-anchor="end" fill="#efefef">주민 2,000마리</text><text x="203" y="218" text-anchor="end" font-size="12" fill="#9c9c9c">한곳에 밀집</text>
+<path d="M215 178H635.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#e76624"/><text x="647.1" y="190.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">30.6</text>
+<path d="M215 196H523.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#338ced"/><text x="535.5" y="208.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">22.5</text>
+<path d="M215 214H634.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#00a888"/><text x="646.7" y="226.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">30.5</text>
+<text x="203" y="272" text-anchor="end" fill="#efefef">여러 종류의 몹</text><text x="203" y="290" text-anchor="end" font-size="12" fill="#9c9c9c">4개 지역</text>
+<path d="M215 250H400.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#e76624"/><text x="412.2" y="262.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">13.6</text>
+<path d="M215 268H347.0a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#338ced"/><text x="359.0" y="280.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">9.8</text>
+<path d="M215 286H299.8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#00a888"/><text x="311.8" y="298.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">6.4</text>
+<text x="203" y="344" text-anchor="end" fill="#efefef">호퍼</text><text x="203" y="362" text-anchor="end" font-size="12" fill="#9c9c9c">16,384개</text>
+<path d="M215 322H368.7a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#e76624"/><text x="380.7" y="334.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">11.4</text>
+<path d="M215 340H312.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#338ced"/><text x="324.1" y="352.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">7.3</text>
+<path d="M215 358H269.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#00a888"/><text x="281.2" y="370.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">4.2</text>
+<text x="203" y="416" text-anchor="end" fill="#efefef">레드스톤 회로</text><text x="203" y="434" text-anchor="end" font-size="12" fill="#9c9c9c">2,304개</text>
+<path d="M215 394H376.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#e76624"/><text x="388.5" y="406.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">11.9</text>
+<path d="M215 412H254.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#338ced"/><text x="266.9" y="424.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">3.2</text>
+<path d="M215 430H268.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#00a888"/><text x="280.1" y="442.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">4.1</text>
+<text x="203" y="488" text-anchor="end" fill="#efefef">피스톤</text><text x="203" y="506" text-anchor="end" font-size="12" fill="#9c9c9c">2,304개</text>
+<path d="M215 466H427.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#e76624"/><text x="439.1" y="478.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">15.6</text>
+<path d="M215 484H343.3a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#338ced"/><text x="355.3" y="496.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">9.5</text>
+<path d="M215 502H326.4a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#00a888"/><text x="338.4" y="514.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">8.3</text>
+<text x="203" y="560" text-anchor="end" fill="#efefef">물 흐름</text><text x="203" y="578" text-anchor="end" font-size="12" fill="#9c9c9c">256곳</text>
+<path d="M215 538H538.9a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#e76624"/><text x="550.9" y="550.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">23.6</text>
+<path d="M215 556H291.8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#338ced"/><text x="303.8" y="568.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">5.8</text>
+<path d="M215 574H345.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#00a888"/><text x="357.1" y="586.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">9.7</text>
+<text x="203" y="632" text-anchor="end" fill="#efefef">작물 성장</text><text x="203" y="650" text-anchor="end" font-size="12" fill="#9c9c9c">무작위 틱</text>
+<path d="M215 610H435.5a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#e76624"/><text x="447.5" y="622.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">16.2</text>
+<path d="M215 628H329.1a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#338ced"/><text x="341.1" y="640.5" font-size="12" font-weight="400" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">8.5</text>
+<path d="M215 646H317.2a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4H215z" fill="#00a888"/><text x="329.2" y="658.5" font-size="12" font-weight="700" fill="#efefef" stroke="#191919" stroke-width="4" paint-order="stroke">7.7</text>
+<text x="24" y="706" font-size="12" fill="#9c9c9c">한 월드에서 2,048블록씩 떨어진 4개 지역. 폴리아는 지역별 틱의 평균. 틱 스레드 4개, 1회 측정.</text></svg>
