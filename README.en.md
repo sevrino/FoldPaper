@@ -39,6 +39,7 @@ Each Minecraft version has its own branch.
 - [What has and has not been checked](#what-has-and-has-not-been-checked)
 - [Building](#building)
   - [Comparing a change quickly](#comparing-a-change-quickly)
+- [Performance testing tool](#performance-testing-tool)
 - [Running](#running)
 - [Options](#options)
 - [Folders](#folders)
@@ -291,6 +292,16 @@ python3 bench/quick.py run before after -s mobs             # spread and crowded
 - It prints `RESULTS DIFFER` if the block results of the builds differ, and `unclear` if the difference cannot be told apart from measuring error.
 - Tick times differ from those at 20 TPS, so use this **only to compare builds**. The performance numbers in this document were measured at 20 TPS, as `bench/run-*.sh` does. Where the quick method was used, it says "quick comparison".
 
+## Performance testing tool
+
+Puts the same load on several server jars and compares them in a table and a chart.
+
+```bash
+python3 tools/foldbench/foldbench.py run paper.jar foldpaper.jar --eula
+```
+
+`--eula` means that you accept the [Minecraft EULA](https://aka.ms/MinecraftEULA). The tool can also be built as a plugin to measure a running server. Its output and the [full description](tools/foldbench/README.md) are in Korean.
+
 ## Running
 
 ```bash
@@ -339,6 +350,7 @@ If you start the server yourself, put them before `-jar`.
 | Path | Contents |
 |---|---|
 | `Paper-mt/` | The changed server sources. The changes to Minecraft code are in `paper-server/patches/features/0038-World-and-region-threading.patch` |
+| `tools/foldbench/` | Performance testing tool for any Paper server |
 | `bench/` | Benchmarks and stability checks, quick comparison (`bench/quick.py`), results (`bench/results`) |
 | `docs/` | [Benchmark results](docs/benchmarks.md) (in Korean) and graphs (drawn by `bench/chart.py`) |
 | `CHANGES-world-threading.md` | Changes, measurements and remaining risks (in Korean) |
