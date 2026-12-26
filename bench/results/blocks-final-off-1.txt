@@ -1,0 +1,11 @@
+hoppers: mspt avg=11.16 median=8.76 p95=33.79 ticks=285
+hoppers: items=106496 areas equal=true hash=44f581cbc5dda101 blocks=16384 drops=0 history=d57be4181d1e7dc0
+redstone clocks: mspt avg=10.95 median=8.97 p95=25.16 ticks=285
+redstone clocks: items=0 areas equal=true hash=b53066621c4ed11 blocks=13824 drops=0 history=8287a82eca7d8540
+pistons: mspt avg=15.05 median=10.97 p95=43.24 ticks=285
+pistons: items=0 areas equal=true hash=cca4c00ffc1e241 blocks=11520 drops=0 history=6234aa8bbdf7b7c0
+water: mspt avg=23.57 median=0.14 p95=192.20 ticks=285
+water: items=0 areas equal=true hash=c21832222df44f01 blocks=7680 drops=0 history=e0460ffcdddb37c0
+random ticks (crops, grass, ice): mspt avg=12.26 median=12.09 p95=16.68 ticks=285
+random ticks (crops, grass, ice): items=0 areas equal=false hash=177adde6796444bb blocks=71432 drops=0
+RegionPhases=0 RegionsTicked=0 ExclusiveSections=0 ScopedExclusiveSections=0 

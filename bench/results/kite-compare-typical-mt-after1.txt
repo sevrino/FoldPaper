@@ -1,0 +1,17 @@
+villagers spread: tps=20.00 lowest=20.00 mspt avg=16.23 p95=20.63 cores=1.11 regions=1 gc=16ms
+  [mobs=500 blocks=0 items=0, mobs=500 blocks=0 items=0, mobs=500 blocks=0 items=0, mobs=500 blocks=0 items=0]
+villagers dense: tps=20.00 lowest=20.00 mspt avg=27.14 p95=30.10 cores=0.61 regions=1 gc=36ms
+  [mobs=2000 blocks=0 items=0, mobs=0 blocks=0 items=0, mobs=0 blocks=0 items=0, mobs=0 blocks=0 items=0]
+mixed: tps=20.00 lowest=20.00 mspt avg=10.42 p95=20.64 cores=0.70 regions=1 gc=0ms
+  [mobs=190 blocks=15 items=0, mobs=190 blocks=15 items=0, mobs=190 blocks=15 items=0, mobs=190 blocks=15 items=0]
+hoppers: tps=20.00 lowest=20.00 mspt avg=7.39 p95=17.98 cores=0.43 regions=1 gc=13ms
+  [mobs=0 blocks=4096 items=26624, mobs=0 blocks=4096 items=26624, mobs=0 blocks=4096 items=26624, mobs=0 blocks=4096 items=26624]
+redstone: tps=20.00 lowest=20.00 mspt avg=5.97 p95=15.13 cores=0.38 regions=1 gc=0ms
+  [mobs=0 blocks=3456 items=0, mobs=0 blocks=3456 items=0, mobs=0 blocks=3456 items=0, mobs=0 blocks=3456 items=0]
+pistons: tps=20.00 lowest=20.00 mspt avg=12.35 p95=33.89 cores=0.75 regions=1 gc=10ms
+  [mobs=0 blocks=2880 items=0, mobs=0 blocks=2304 items=0, mobs=0 blocks=2304 items=0, mobs=0 blocks=2304 items=0]
+water: tps=20.00 lowest=20.00 mspt avg=12.08 p95=87.20 cores=1.09 regions=1 gc=29ms
+  [mobs=0 blocks=64 items=0, mobs=0 blocks=64 items=0, mobs=0 blocks=64 items=0, mobs=0 blocks=64 items=0]
+crops: tps=19.99 lowest=19.99 mspt avg=13.23 p95=19.26 cores=0.74 regions=1 gc=0ms
+  [mobs=0 blocks=17858 items=0, mobs=0 blocks=17858 items=0, mobs=0 blocks=17858 items=0, mobs=0 blocks=17858 items=0]
+KT ready typical

@@ -1,0 +1,9 @@
+hoppers: tps=20.00 lowest=20.00 mspt avg=9.52 p95=28.76 cores=0.60 regions=1 gc=80ms
+  [mobs=0 blocks=4096 items=26624, mobs=0 blocks=4096 items=26624, mobs=0 blocks=4096 items=26624, mobs=0 blocks=4096 items=26624]
+redstone: tps=19.99 lowest=19.99 mspt avg=10.85 p95=26.22 cores=0.77 regions=1 gc=58ms
+  [mobs=0 blocks=3456 items=0, mobs=0 blocks=3456 items=0, mobs=0 blocks=3456 items=0, mobs=0 blocks=3456 items=0]
+pistons: tps=20.00 lowest=20.00 mspt avg=15.45 p95=44.38 cores=1.37 regions=1 gc=4ms
+  [mobs=0 blocks=2880 items=0, mobs=0 blocks=2304 items=0, mobs=0 blocks=2304 items=0, mobs=0 blocks=2304 items=0]
+water: tps=20.00 lowest=20.00 mspt avg=12.64 p95=92.34 cores=1.12 regions=1 gc=8ms
+  [mobs=0 blocks=64 items=0, mobs=0 blocks=64 items=0, mobs=0 blocks=64 items=0, mobs=0 blocks=64 items=0]
+KT counts={extend=124416, flow=64640, hopper=671744, physics=21540224, redstone=756768, retract=62208}

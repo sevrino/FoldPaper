@@ -1,0 +1,3 @@
+players=280: tps=14.68 lowest=14.68 mspt avg=68.57 p95=94.89 cores=3.78 regions=1 gc=266ms
+  mobs=27663 heap=5248MB
+limit=206

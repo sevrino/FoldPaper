@@ -1,0 +1,4 @@
+name: CapacityBench
+main: bench.CapacityBench
+version: 1
+api-version: '26.3'

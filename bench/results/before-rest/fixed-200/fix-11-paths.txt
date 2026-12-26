@@ -1,0 +1,2 @@
+players=200 mobs=20031: mspt avg=48.93 median=47.81 p95=69.06 over50=30/100 heap=3864MB chunks=28800
+limit=over 200

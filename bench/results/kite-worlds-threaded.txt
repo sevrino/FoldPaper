@@ -1,0 +1,4 @@
+KT total=2453 sum=2453 {kt_1=590, kt_2=633, kt_3=614, world=616} overlaps=0 offPrimary=0 failed=0
+KT deaths=516 teleports=516 score=516 cycles=8 commands=640/640
+KT internal reads=817 other worlds ticked meanwhile=0
+KT reloads=5 helper loads=6 calls=1 damage listeners=2 class loaders alive=2

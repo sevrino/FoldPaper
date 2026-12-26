@@ -1,0 +1,38 @@
+# 벤치마크와 검사용 서버 폴더 (원본 Paper, 수정본, 생성된 월드)
+/bench/base/
+/bench/mt/
+/bench/debug/
+/bench/single-base/
+/bench/single-mt/
+/bench/blocks-base/
+/bench/blocks-mt/
+/bench/capacity-base/
+/bench/capacity-mt/
+/bench/stab-base/
+/bench/stab-mt/
+/bench/start-test/
+/bench/skript/*
+!/bench/skript/scripts/
+!/bench/skript/config.sk
+/bench/quick/
+/bench/kite/*
+!/bench/kite/scripts/
+/bench/compare/
+/bench/kite-compare/*
+!/bench/kite-compare/scripts/
+!/bench/kite-compare/plugin/
+/bench/kite-compare/plugin/out/
+/bench/kite-compare/plugin/*.jar
+/bench/folia/
+
+# 벤치마크 플러그인 빌드 결과와 서버 로그 (측정 결과 .txt는 포함)
+/bench/plugin*/out/
+/bench/plugin*/*.jar
+/bench/results/**/*.log
+/bench/results/**/*.log.*
+__pycache__/
+
+# 로컬 도구
+/.tools/
+.claude/
+.DS_Store

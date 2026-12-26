@@ -1,0 +1,4 @@
+name: WorldBench
+main: bench.WorldBench
+version: 1
+api-version: '26.3'

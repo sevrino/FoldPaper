@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="438" viewBox="0 0 760 438" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif" font-size="13">
+<title id="t">몹: 평균 틱 시간</title>
+<desc id="d">주민 2,000마리 4개 월드에 분산: 원본 28.1ms, Foldpaper 11.9ms; 주민 2,000마리 한 월드의 떨어진 4개 지역: 원본 29.3ms, Foldpaper 12.0ms; 여러 종류의 몹 한 월드의 4개 지역: 원본 16.1ms, Foldpaper 9.4ms; 주민 2,000마리 한곳에 밀집: 원본 30.9ms, Foldpaper 22.1ms</desc>
+<rect width="760" height="438" fill="#ffffff"/>
+<text x="24" y="34" font-size="17" font-weight="600" fill="#191919">몹: 평균 틱 시간 (ms, 낮을수록 좋음)</text>
+<rect x="24" y="55" width="12" height="12" rx="2" fill="#f47230"/><text x="42" y="66" fill="#666666">원본 Paper</text>
+<rect x="124" y="55" width="12" height="12" rx="2" fill="#257de0"/><text x="142" y="66" fill="#666666">Foldpaper</text>
+<path d="M215.0 98V368" stroke="#c2c2c2"/><text x="215.0" y="386" text-anchor="middle" font-size="12" fill="#666666">0</text>
+<path d="M352.5 98V368" stroke="#e7e7e7"/><text x="352.5" y="386" text-anchor="middle" font-size="12" fill="#666666">10</text>
+<path d="M489.9 98V368" stroke="#e7e7e7"/><text x="489.9" y="386" text-anchor="middle" font-size="12" fill="#666666">20</text>
+<path d="M627.4 98V368" stroke="#e7e7e7"/><text x="627.4" y="386" text-anchor="middle" font-size="12" fill="#666666">30</text>
+<text x="203" y="127" text-anchor="end" fill="#191919">주민 2,000마리</text><text x="203" y="145" text-anchor="end" font-size="12" fill="#666666">4개 월드에 분산</text>
+<path d="M215 112H597.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H215z" fill="#f47230"/><text x="609.0" y="125.5" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">28.1</text>
+<path d="M215 132H374.8a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H215z" fill="#257de0"/><text x="386.8" y="145.5" font-weight="600" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">11.9<tspan font-weight="400" fill="#666666" dx="8">2.4배 빠름</tspan></text>
+<text x="203" y="193" text-anchor="end" fill="#191919">주민 2,000마리</text><text x="203" y="211" text-anchor="end" font-size="12" fill="#666666">한 월드의 떨어진 4개 지역</text>
+<path d="M215 178H613.5a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H215z" fill="#f47230"/><text x="625.5" y="191.5" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">29.3</text>
+<path d="M215 198H376.2a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H215z" fill="#257de0"/><text x="388.2" y="211.5" font-weight="600" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">12.0<tspan font-weight="400" fill="#666666" dx="8">2.4배 빠름</tspan></text>
+<text x="203" y="259" text-anchor="end" fill="#191919">여러 종류의 몹</text><text x="203" y="277" text-anchor="end" font-size="12" fill="#666666">한 월드의 4개 지역</text>
+<path d="M215 244H432.7a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H215z" fill="#f47230"/><text x="444.7" y="257.5" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">16.1</text>
+<path d="M215 264H340.0a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H215z" fill="#257de0"/><text x="352.0" y="277.5" font-weight="600" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">9.4<tspan font-weight="400" fill="#666666" dx="8">1.7배 빠름</tspan></text>
+<text x="203" y="325" text-anchor="end" fill="#191919">주민 2,000마리</text><text x="203" y="343" text-anchor="end" font-size="12" fill="#666666">한곳에 밀집</text>
+<path d="M215 310H635.1a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H215z" fill="#f47230"/><text x="647.1" y="323.5" font-weight="400" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">30.9</text>
+<path d="M215 330H514.9a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4H215z" fill="#257de0"/><text x="526.9" y="343.5" font-weight="600" fill="#191919" stroke="#ffffff" stroke-width="4" paint-order="stroke">22.1<tspan font-weight="400" fill="#666666" dx="8">1.4배 빠름</tspan></text>
+<text x="24" y="424" font-size="12" fill="#666666">설정마다 2회 평균, 플레이어 없이 측정.</text></svg>

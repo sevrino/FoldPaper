@@ -1,0 +1,13 @@
+players=20 mobs=2001: mspt avg=11.35 median=10.92 p95=16.64 over50=0/100 heap=684MB chunks=2880
+players=40 mobs=4003: mspt avg=13.39 median=12.74 p95=15.04 over50=1/100 heap=1034MB chunks=5760
+players=60 mobs=6005: mspt avg=16.34 median=15.64 p95=19.10 over50=1/100 heap=1387MB chunks=8640
+players=80 mobs=8010: mspt avg=18.82 median=18.35 p95=20.78 over50=0/100 heap=1741MB chunks=11520
+players=100 mobs=10015: mspt avg=22.60 median=20.93 p95=24.31 over50=1/100 heap=2096MB chunks=14400
+players=120 mobs=12020: mspt avg=25.88 median=23.87 p95=28.51 over50=2/100 heap=2454MB chunks=17280
+players=140 mobs=14022: mspt avg=27.54 median=26.62 p95=30.30 over50=0/100 heap=2806MB chunks=20160
+players=160 mobs=16027: mspt avg=34.27 median=33.54 p95=42.13 over50=1/100 heap=3162MB chunks=23040
+players=180 mobs=18029: mspt avg=37.69 median=37.40 p95=45.55 over50=0/100 heap=3519MB chunks=25920
+players=200 mobs=20036: mspt avg=43.76 median=43.42 p95=53.21 over50=11/100 heap=3872MB chunks=28800
+players=220 mobs=22037: mspt avg=48.36 median=48.79 p95=56.60 over50=37/100 heap=4232MB chunks=31680
+players=240 mobs=24044: mspt avg=56.29 median=55.14 p95=67.68 over50=90/100 heap=4586MB chunks=34560
+limit=224

@@ -1,0 +1,13 @@
+players=40: tps=19.99 lowest=19.99 mspt avg=12.90 p95=14.82 cores=0.78 regions=1 gc=0ms
+  mobs=3959 heap=3123MB
+players=80: tps=20.00 lowest=20.00 mspt avg=18.66 p95=21.31 cores=1.17 regions=1 gc=101ms
+  mobs=7860 heap=1733MB
+players=120: tps=19.99 lowest=19.99 mspt avg=25.21 p95=28.01 cores=1.48 regions=1 gc=8ms
+  mobs=11691 heap=5350MB
+players=160: tps=19.69 lowest=19.69 mspt avg=34.28 p95=40.69 cores=1.94 regions=1 gc=21ms
+  mobs=15479 heap=5552MB
+players=200: tps=19.89 lowest=19.89 mspt avg=45.81 p95=66.89 cores=3.10 regions=1 gc=123ms
+  mobs=19232 heap=5628MB
+players=240: tps=17.49 lowest=17.49 mspt avg=56.05 p95=72.34 cores=3.38 regions=1 gc=67ms
+  mobs=22945 heap=5768MB
+limit=210

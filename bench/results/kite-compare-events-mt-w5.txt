@@ -1,0 +1,3 @@
+water: tps=20.00 lowest=20.00 mspt avg=11.98 p95=76.20 cores=1.21 regions=1 gc=108ms
+  [mobs=0 blocks=64 items=0, mobs=0 blocks=64 items=0, mobs=0 blocks=128 items=0, mobs=0 blocks=128 items=0]
+KT counts={flow=64640, physics=1008896}

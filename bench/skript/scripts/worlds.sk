@@ -1,0 +1,97 @@
+command /skcount <integer>:
+	trigger:
+		add arg-1 to {-cmd}
+
+function fail(what: text):
+	add 1 to {-failed}
+	send "SK FAILED %{_what}%" to console
+
+on damage:
+	if {-busy} is set:
+		add 1 to {-overlaps}
+	set {-busy} to true
+	add 1 to {total}
+	add 1 to {count::%world of victim%}
+	set {_old} to {plain}
+	set {plain} to {_old} + 1
+	set block at location(0, 250, 0, world "sk_2") to stone
+	if block at location(0, 250, 0, world "sk_2") is not stone:
+		fail("block in another world")
+	set block at location(0, 250, 0, world "sk_2") to air
+	delete {-busy}
+
+on death of zombie:
+	world "sk_3" is set
+	add 1 to {deaths}
+	spawn a pig at location(5, 251, 5, world "sk_3")
+	set {_p} to last spawned pig
+	if world of {_p} is not world "sk_3":
+		fail("spawn in another world")
+	teleport {_p} to location(5, 251, 5, world "sk_1")
+	if world of {_p} is not world "sk_1":
+		fail("teleport to another world")
+	else:
+		add 1 to {teleports}
+	add "moved" to scoreboard tags of {_p}
+	if scoreboard tags of {_p} does not contain "moved":
+		fail("scoreboard tag")
+	delete entity within {_p}
+
+on skript stop:
+	send "SK saved total=%{total}% plain=%{plain}% list=%sum({count::*})% deaths=%{deaths}%" to console
+
+on skript start:
+	if {total} is set:
+		send "SK loaded total=%{total}% plain=%{plain}% list=%sum({count::*})% deaths=%{deaths}%" to console
+	wait 2 seconds
+	if {total} is set:
+		execute console command "stop"
+		stop
+	loop 3 times:
+		load world "sk_%loop-number%"
+	loop 4 times:
+		set {_w} to world "sk_%loop-number%"
+		if loop-number is 4:
+			set {_w} to world "world"
+		set {_k} to "sk_%loop-number%"
+		if loop-number is 4:
+			set {_k} to "overworld"
+		execute console command "execute in minecraft:%{_k}% run forceload add -20 -20 20 20"
+		wait 1 second
+		execute console command "execute in minecraft:%{_k}% run fill -16 200 -16 16 200 16 stone"
+		execute console command "execute in minecraft:%{_k}% run fill -16 201 -16 16 204 16 glass hollow"
+		loop 60 times:
+			spawn a zombie at location(random integer between -14 and 14, 202, random integer between -14 and 14, {_w})
+		loop 12 times:
+			spawn an iron golem at location(random integer between -14 and 14, 202, random integer between -14 and 14, {_w})
+	set {-run} to true
+	loop 8 times:
+		wait 2 seconds
+		load world "sk_tmp"
+		if world "sk_tmp" is not set:
+			fail("world not loaded at once")
+		set block at location(0, 100, 0, world "sk_tmp") to gold block
+		if block at location(0, 100, 0, world "sk_tmp") is not gold block:
+			fail("block in new world")
+		unload world "sk_tmp"
+		if world "sk_tmp" is set:
+			fail("world not unloaded at once")
+		else:
+			add 1 to {cycles}
+	delete {-run}
+	send "SK total=%{total}% plain=%{plain}% list=%sum({count::*})% deaths=%{deaths}% teleports=%{teleports}% cycles=%{cycles}% commands=%{-cmd}%/%{-expected}% overlaps=%{-overlaps} ? 0% failed=%{-failed} ? 0%" to console
+	loop {count::*}:
+		send "SK damage in %loop-index%: %loop-value%" to console
+	wait 1 second
+	execute console command "stop"
+
+every 2 ticks:
+	{-run} is set
+	execute console command "/skcount 2"
+	add 2 to {-expected}
+	loop 4 times:
+		set {_w} to world "sk_%loop-number%"
+		if loop-number is 4:
+			set {_w} to world "world"
+		if size of (all zombies in {_w}) < 60:
+			spawn a zombie at location(0, 202, 0, {_w})

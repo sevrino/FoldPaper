@@ -1,0 +1,17 @@
+players=40: tps=19.34 lowest=19.29 mspt avg=1.76 p95=2.71 slowest region=2.26 sum=35.29 cores=0.91 regions=20 gc=259ms
+  mobs=3959 heap=1868MB
+players=80: tps=19.99 lowest=19.99 mspt avg=1.43 p95=1.99 slowest region=1.61 sum=57.15 cores=1.16 regions=40 gc=14ms
+  mobs=7852 heap=2932MB
+players=120: tps=19.99 lowest=19.99 mspt avg=1.19 p95=1.57 slowest region=1.33 sum=71.68 cores=1.47 regions=60 gc=43ms
+  mobs=11683 heap=2428MB
+players=160: tps=19.99 lowest=19.99 mspt avg=1.09 p95=1.46 slowest region=1.27 sum=87.16 cores=1.75 regions=80 gc=29ms
+  mobs=15459 heap=2837MB
+players=200: tps=19.96 lowest=19.89 mspt avg=1.48 p95=2.83 slowest region=1.94 sum=148.19 cores=2.86 regions=100 gc=88ms
+  mobs=19252 heap=4895MB
+players=240: tps=19.96 lowest=19.70 mspt avg=1.32 p95=2.53 slowest region=1.71 sum=158.30 cores=3.38 regions=120 gc=60ms
+  mobs=23008 heap=4171MB
+players=280: tps=19.54 lowest=19.29 mspt avg=1.37 p95=2.65 slowest region=1.61 sum=191.70 cores=4.09 regions=140 gc=80ms
+  mobs=26727 heap=4761MB
+players=320: tps=17.43 lowest=16.99 mspt avg=1.23 p95=2.49 slowest region=1.62 sum=196.96 cores=4.41 regions=160 gc=160ms
+  mobs=30414 heap=5773MB
+limit=279

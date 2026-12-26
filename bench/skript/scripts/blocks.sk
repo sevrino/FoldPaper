@@ -1,0 +1,58 @@
+on redstone:
+	if {-busy} is set:
+		add 1 to {-overlaps}
+	set {-busy} to true
+	add 1 to {-c::redstone}
+	delete {-busy}
+
+on block physics:
+	if {-busy} is set:
+		add 1 to {-overlaps}
+	set {-busy} to true
+	add 1 to {-c::physics}
+	delete {-busy}
+
+on piston extend:
+	if {-busy} is set:
+		add 1 to {-overlaps}
+	set {-busy} to true
+	add 1 to {-c::extend}
+	delete {-busy}
+
+on piston retract:
+	if {-busy} is set:
+		add 1 to {-overlaps}
+	set {-busy} to true
+	add 1 to {-c::retract}
+	delete {-busy}
+
+on block flow:
+	if {-busy} is set:
+		add 1 to {-overlaps}
+	set {-busy} to true
+	add 1 to {-c::flow}
+	delete {-busy}
+
+on inventory item move:
+	if {-busy} is set:
+		add 1 to {-overlaps}
+	set {-busy} to true
+	add 1 to {-c::hopper}
+	delete {-busy}
+
+on grow:
+	if {-busy} is set:
+		add 1 to {-overlaps}
+	set {-busy} to true
+	add 1 to {-c::grow}
+	delete {-busy}
+
+on skript stop:
+	send "SK redstone=%{-c::redstone} ? 0%" to console
+	send "SK physics=%{-c::physics} ? 0%" to console
+	send "SK extend=%{-c::extend} ? 0%" to console
+	send "SK retract=%{-c::retract} ? 0%" to console
+	send "SK flow=%{-c::flow} ? 0%" to console
+	send "SK hopper=%{-c::hopper} ? 0%" to console
+	send "SK grow=%{-c::grow} ? 0%" to console
+	send "SK overlaps=%{-overlaps} ? 0%" to console

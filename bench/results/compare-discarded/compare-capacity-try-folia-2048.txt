@@ -1,0 +1,3 @@
+players=8: tps=19.97 lowest=19.97 mspt avg=2.42 p95=3.64 slowest region=2.87 sum=19.33 cores=0.43 regions=8
+  mobs=792 heap=2477MB
+limit=over 8

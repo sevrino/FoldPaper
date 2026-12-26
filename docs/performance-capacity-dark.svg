@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="400" viewBox="0 0 760 400" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif" font-size="13">
+<title id="t">플레이어 1명당 몹 100마리일 때 평균 틱 시간 (ms)</title><desc id="d">50ms를 넘는 지점: 원본 약 105명분, Foldpaper 약 237명분</desc><rect width="760" height="400" fill="#191919"/>
+<text x="24" y="34" font-size="17" font-weight="600" fill="#efefef">플레이어 1명당 몹 100마리일 때 평균 틱 시간 (ms)</text>
+<rect x="24" y="52" width="12" height="12" rx="2" fill="#e76624"/><text x="42" y="63" fill="#9c9c9c">원본 Paper</text>
+<rect x="124" y="52" width="12" height="12" rx="2" fill="#338ced"/><text x="142" y="63" fill="#9c9c9c">Foldpaper</text>
+<path d="M70 330.0H690" stroke="#474747"/><text x="62" y="334.0" text-anchor="end" font-size="12" fill="#9c9c9c">0</text>
+<path d="M70 291.2H690" stroke="#303030"/><text x="62" y="295.2" text-anchor="end" font-size="12" fill="#9c9c9c">10</text>
+<path d="M70 252.3H690" stroke="#303030"/><text x="62" y="256.3" text-anchor="end" font-size="12" fill="#9c9c9c">20</text>
+<path d="M70 213.5H690" stroke="#303030"/><text x="62" y="217.5" text-anchor="end" font-size="12" fill="#9c9c9c">30</text>
+<path d="M70 174.6H690" stroke="#303030"/><text x="62" y="178.6" text-anchor="end" font-size="12" fill="#9c9c9c">40</text>
+<path d="M70 135.8H690" stroke="#303030"/><text x="62" y="139.8" text-anchor="end" font-size="12" fill="#9c9c9c">50</text>
+<path d="M70 96.9H690" stroke="#303030"/><text x="62" y="100.9" text-anchor="end" font-size="12" fill="#9c9c9c">60</text>
+<text x="70.0" y="350" text-anchor="middle" font-size="12" fill="#9c9c9c">0명분</text>
+<text x="163.3" y="350" text-anchor="middle" font-size="12" fill="#9c9c9c">40명분</text>
+<text x="256.7" y="350" text-anchor="middle" font-size="12" fill="#9c9c9c">80명분</text>
+<text x="350.0" y="350" text-anchor="middle" font-size="12" fill="#9c9c9c">120명분</text>
+<text x="443.3" y="350" text-anchor="middle" font-size="12" fill="#9c9c9c">160명분</text>
+<text x="536.7" y="350" text-anchor="middle" font-size="12" fill="#9c9c9c">200명분</text>
+<text x="630.0" y="350" text-anchor="middle" font-size="12" fill="#9c9c9c">240명분</text>
+<path d="M70 135.8H690" stroke="#efefef" stroke-dasharray="5 4"/><text x="78" y="128.8" font-size="12" fill="#efefef">50ms: 이 선을 넘으면 렉</text>
+<path d="M116.7 273.9L163.3 243.1L210.0 219.1L256.7 187.4L303.3 145.1L350.0 107.8" fill="none" stroke="#e76624" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="116.7" cy="273.9" r="4" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="163.3" cy="243.1" r="4" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="210.0" cy="219.1" r="4" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="256.7" cy="187.4" r="4" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="303.3" cy="145.1" r="4" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<circle cx="350.0" cy="107.8" r="4" fill="#e76624" stroke="#191919" stroke-width="2"/>
+<text x="360.0" y="111.8" font-size="12" fill="#efefef">57</text>
+<path d="M116.7 286.4L163.3 282.7L210.0 271.8L256.7 263.1L303.3 250.3L350.0 238.7L396.7 229.7L443.3 212.3L490.0 195.1L536.7 178.4L583.3 156.1L630.0 132.1" fill="none" stroke="#338ced" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="116.7" cy="286.4" r="4" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="163.3" cy="282.7" r="4" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="210.0" cy="271.8" r="4" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="256.7" cy="263.1" r="4" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="303.3" cy="250.3" r="4" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="350.0" cy="238.7" r="4" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="396.7" cy="229.7" r="4" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="443.3" cy="212.3" r="4" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="490.0" cy="195.1" r="4" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="536.7" cy="178.4" r="4" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="583.3" cy="156.1" r="4" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<circle cx="630.0" cy="132.1" r="4" fill="#338ced" stroke="#191919" stroke-width="2"/>
+<text x="640.0" y="136.1" font-size="12" fill="#efefef">51</text>
+<text x="24" y="386" font-size="12" fill="#9c9c9c">실제 접속 없이 몹만 배치. 묶음끼리 384블록 떨어져 있고 모든 몹이 항상 활동. 원본 1회, Foldpaper 3회 측정.</text></svg>

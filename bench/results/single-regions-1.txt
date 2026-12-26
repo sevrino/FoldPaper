@@ -1,0 +1,12 @@
+spread (4 distant areas of 1 world): mspt avg=17.42 median=18.22 p95=19.75 ticks=300
+dense (same mobs in 1 area): mspt avg=27.24 median=27.04 p95=29.54 ticks=200
+mixed mobs without plugin events: mspt avg=11.30 median=8.94 p95=16.72 ticks=300
+after mixed phase: entities=949 unique=949 listed by chunks=949 in wrong chunk=0 villagers=400 sheep=160
+after mixed phase: homes=160 distinct=160 jobs=132 distinct=132
+mixed mobs with events and cross-region API calls: mspt avg=10.71 median=10.83 p95=16.35 ticks=300
+after event phase: entities=949 unique=949 listed by chunks=949 in wrong chunk=0 villagers=400 sheep=160
+after event phase: homes=160 distinct=160 jobs=160 distinct=160
+event calls=45425 unsynchronised counter=45425 overlapping=0 not on primary thread=0 exceptions=0
+scoreboard expected=4542 actual=4542
+sync cross-region teleport in event: tried=90 ok=90; far block edits=454 eggs=0 damage events=4
+ParallelPhases=1643 ExclusiveSections=949 RegionPhases=1305 RegionsTicked=5220 ScopedExclusiveSections=1244 

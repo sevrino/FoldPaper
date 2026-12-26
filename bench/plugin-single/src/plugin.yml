@@ -1,0 +1,4 @@
+name: SingleBench
+main: bench.SingleBench
+version: 1
+api-version: '26.3'

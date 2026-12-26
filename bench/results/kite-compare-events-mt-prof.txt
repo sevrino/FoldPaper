@@ -1,0 +1,5 @@
+redstone: tps=19.99 lowest=19.99 mspt avg=14.02 p95=34.45 cores=0.37 regions=1 gc=88ms
+  [mobs=0 blocks=3456 items=0, mobs=0 blocks=3456 items=0, mobs=0 blocks=3456 items=0, mobs=0 blocks=3456 items=0]
+water: tps=19.73 lowest=19.73 mspt avg=27.71 p95=221.78 cores=0.82 regions=1 gc=12ms
+  [mobs=0 blocks=0 items=0, mobs=0 blocks=0 items=0, mobs=0 blocks=0 items=0, mobs=0 blocks=64 items=0]
+KT counts={flow=96960, physics=11864080, redstone=254544}

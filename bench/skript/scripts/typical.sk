@@ -1,0 +1,22 @@
+command /hello:
+	trigger:
+		send "hi" to sender
+
+on join:
+	send "Welcome %player%" to player
+
+on death of zombie:
+	add 1 to {kills}
+	chance of 10%:
+		drop 1 diamond at location of victim
+
+on damage of player:
+	set {last damage::%uuid of victim%} to now
+
+on break of diamond ore:
+	add 1 to {ores::%uuid of player%}
+
+every 1 second:
+	add 1 to {uptime}
+	loop all players:
+		send action bar "Online: %number of all players%" to loop-player

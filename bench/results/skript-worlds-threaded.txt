@@ -1,0 +1,8 @@
+SK total=4248 plain=4248 list=4248 deaths=43 teleports=43 cycles=8 commands=320/320 overlaps=0 failed=0
+SK damage in sk_1: 1162
+SK damage in sk_2: 1077
+SK damage in sk_3: 1032
+SK damage in world: 977
+SK saved total=4480 plain=4480 list=4480 deaths=88
+SK loaded total=4480 plain=4480 list=4480 deaths=88
+SK saved total=4595 plain=4595 list=4595 deaths=88

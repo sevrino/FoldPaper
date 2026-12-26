@@ -1,0 +1,7 @@
+redstone: tps=19.99 lowest=19.99 mspt avg=12.82 p95=30.59 cores=0.72 regions=1 gc=98ms
+  [mobs=0 blocks=3456 items=0, mobs=0 blocks=3456 items=0, mobs=0 blocks=3456 items=0, mobs=0 blocks=3456 items=0]
+pistons: tps=19.99 lowest=19.99 mspt avg=16.34 p95=48.47 cores=1.33 regions=1 gc=17ms
+  [mobs=0 blocks=2880 items=0, mobs=0 blocks=2304 items=0, mobs=0 blocks=2304 items=0, mobs=0 blocks=2304 items=0]
+water: tps=19.99 lowest=19.99 mspt avg=13.65 p95=92.00 cores=1.12 regions=1 gc=10ms
+  [mobs=0 blocks=64 items=0, mobs=0 blocks=64 items=0, mobs=0 blocks=64 items=0, mobs=0 blocks=64 items=0]
+KT counts={extend=124416, flow=104384, physics=22351264, redstone=754944, retract=62208}

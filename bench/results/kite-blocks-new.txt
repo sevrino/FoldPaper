@@ -1,0 +1,17 @@
+hoppers: mspt avg=9.86 median=5.14 p95=38.84 ticks=285
+hoppers: items=106496 areas equal=true hash=44f581cbc5dda101 blocks=16384 drops=0 history=d57be4181d1e7dc0
+hoppers: events={PaperInventoryMoveItemEvent=655360} overlapping=0 off primary=0 exact=true
+redstone clocks: mspt avg=8.75 median=11.72 p95=19.07 ticks=285
+redstone clocks: items=0 areas equal=true hash=b53066621c4ed11 blocks=13824 drops=0 history=8287a82eca7d8540
+redstone clocks: events={BlockPhysicsEvent=10276656, BlockRedstoneEvent=256368, PaperInventoryMoveItemEvent=16384} overlapping=0 off primary=0 exact=true
+pistons: mspt avg=16.43 median=13.72 p95=46.21 ticks=285
+pistons: items=0 areas equal=true hash=cca4c00ffc1e241 blocks=11520 drops=0 history=6234aa8bbdf7b7c0
+pistons: events={BlockPhysicsEvent=9782880, BlockPistonExtendEvent=124416, BlockPistonRetractEvent=59904, BlockRedstoneEvent=492576} overlapping=0 off primary=0 exact=true
+water: mspt avg=29.53 median=0.21 p95=240.87 ticks=285
+water: items=0 areas equal=true hash=c21832222df44f01 blocks=7680 drops=0 history=e0460ffcdddb37c0
+water: events={BlockFromToEvent=104384, BlockPhysicsEvent=2327488, BlockPistonRetractEvent=2304, BlockRedstoneEvent=6912} overlapping=0 off primary=0 exact=true
+random ticks (crops, grass, ice): mspt avg=12.90 median=12.34 p95=20.41 ticks=285
+random ticks (crops, grass, ice): items=0 areas equal=false hash=2d00931cc973e95c blocks=71432 drops=0
+random ticks (crops, grass, ice): events={BlockFromToEvent=10696, BlockGrowEvent=150452, BlockPhysicsEvent=459159} overlapping=0 off primary=0 exact=true
+RegionPhases=1329 RegionsTicked=5316 ExclusiveSections=0 ScopedExclusiveSections=21276499 
+KT counts={extend=124416, flow=115080, grow=150452, hopper=671744, physics=22846183, redstone=755856, retract=62208} overlaps=0 offPrimary=0

@@ -1,0 +1,13 @@
+spread (mobs in 4 worlds): mspt avg=11.89 median=12.23 p95=14.25 ticks=300
+dense (same mobs in 1 world): mspt avg=22.30 median=22.11 p95=24.22 ticks=200
+events + cross-world API calls: mspt avg=12.56 median=10.67 p95=27.99 ticks=300
+villagers before=1000 after=1000
+event calls=68817 unsynchronised counter=68817 overlapping=0 not on primary thread=0 exceptions=0
+scoreboard expected=6881 actual=6881
+sync cross-world teleport in event: tried=137 returned true=137 world correct right after=137
+world load in event: tried=7 ok=7 unloaded ok=6
+hopper loops with wrong item count=0
+teleport call time: median=1.092ms max=15.597ms n=137
+createWorld call time: median=34.009ms max=69.607ms n=7
+unloadWorld call time: median=16.828ms max=18.589ms n=6
+parallel phases=1383 exclusive sections=0

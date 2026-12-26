@@ -1,0 +1,11 @@
+nms: calls=9400 edits=1410 bad=0 other worlds ticked during a handler=0 errors=0
+mutual unload (first result/second result)={nested true/true left==20, plain true/null left=a=19, plain true/true left==1} worlds left=0
+soak: 150 world load/unload cycles over 30400 ticks
+cycle 0: heap after gc=336MB threads=45 classes=32291
+cycle 25: heap after gc=338MB threads=45 classes=32317
+cycle 50: heap after gc=360MB threads=45 classes=32897
+cycle 75: heap after gc=339MB threads=45 classes=32905
+cycle 100: heap after gc=361MB threads=45 classes=32905
+cycle 125: heap after gc=340MB threads=45 classes=32905
+cycle 150: heap after gc=362MB threads=45 classes=32905
+unloaded worlds still in memory=0 of 153; loads=234 unloads=153 failed=0 already gone=4
