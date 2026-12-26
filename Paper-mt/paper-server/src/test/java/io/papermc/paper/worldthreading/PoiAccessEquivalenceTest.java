@@ -22,6 +22,7 @@ import org.bukkit.support.environment.AllFeatures;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 
@@ -41,6 +42,7 @@ class PoiAccessEquivalenceTest {
             height.setAccessible(true);
             height.set(manager, LevelHeightAccessor.create(-64, 384));
             when(manager.getOrLoad(anyLong())).thenAnswer(call -> Optional.ofNullable(sections.get(call.<Long>getArgument(0))));
+            when(manager.getOrLoad(anyLong(), anyInt(), anyInt(), anyInt(), anyInt())).thenAnswer(call -> Optional.ofNullable(sections.get(call.<Long>getArgument(0))));
             when(manager.get(anyLong())).thenAnswer(call -> Optional.ofNullable(sections.get(call.<Long>getArgument(0))));
             for (int i = random.nextInt(60); i > 0; --i) {
                 final BlockPos pos = new BlockPos(random.nextInt(160) - 80, random.nextInt(384) - 64, random.nextInt(160) - 80);

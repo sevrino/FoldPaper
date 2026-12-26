@@ -67,9 +67,12 @@ public final class WorldTickCoordinator {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static final boolean ENABLED = Boolean.parseBoolean(System.getProperty("paper.world-threading", "true"));
-    /** Includes the main thread, which takes part in ticking worlds. */
-    public static final int THREADS = Math.max(1, Integer.getInteger("paper.world-threading.threads",
-        Math.max(2, Runtime.getRuntime().availableProcessors() / 2)));
+    private static final int PROCESSORS = Runtime.getRuntime().availableProcessors();
+    /**
+     * Includes the main thread, which takes part in ticking worlds. All of the processor by default: only as many as
+     * there is work for take part, and between ticks they sleep and leave it to chunks, network and garbage collection.
+     */
+    public static final int THREADS = Math.max(1, Integer.getInteger("paper.world-threading.threads", Math.max(2, PROCESSORS)));
 
     /** Also splits the entities and blocks of a single world. */
     public static final boolean REGIONS = ENABLED && THREADS > 1 && Boolean.parseBoolean(System.getProperty("paper.region-threading", "true"));
@@ -92,7 +95,7 @@ public final class WorldTickCoordinator {
     private static final int D = 48;
     private static volatile boolean exclusive; // only written by the owner, and never true without one
     /** How long to look for a change before sleeping, as most sections are far shorter than waking up a thread takes. */
-    private static final long SPIN_NANOS = Runtime.getRuntime().availableProcessors() > THREADS ? 20_000L : 0L;
+    private static final long SPIN_NANOS = PROCESSORS > THREADS ? 20_000L : 0L;
     private static final long BRIEF_SPIN_NANOS = Math.max(0L, Long.getLong("paper.world-threading.brief-spin-nanos", 3000L));
     // all written under MONITOR
     /** Threads which are inside a world tick and not parked. */
@@ -883,6 +886,30 @@ public final class WorldTickCoordinator {
             joinLocked();
         }
         WorldTickContext.get().wireStrengths.forget();
+    }
+
+    /**
+     * Runs {@code wait}, which waits for something that needs no other thread of the tick, such as the disk. Others can stop
+     * everything in the meantime as if the current thread was at a {@link #safepoint()}, so the same rules apply to where this
+     * is called. If the current thread is the one which stopped the others, or is calling an event, they have to wait too.
+     */
+    public static void runStopped(final Runnable wait) {
+        if (!isTickingWorld() || isOwner()) {
+            wait.run();
+            return;
+        }
+        synchronized (MONITOR) {
+            --running;
+            notifySections();
+        }
+        try {
+            wait.run();
+        } finally {
+            synchronized (MONITOR) {
+                joinLocked();
+            }
+            WorldTickContext.get().wireStrengths.forget();
+        }
     }
 
     /**
