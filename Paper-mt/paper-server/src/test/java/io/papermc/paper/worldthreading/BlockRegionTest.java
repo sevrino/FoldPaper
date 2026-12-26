@@ -173,10 +173,13 @@ class BlockRegionTest {
                 Thread.onSpinWait();
             }
         });
-        for (int i = 0; i < SplitLimiter.MIN_BAD; ++i) {
-            assertTrue(WorldTickCoordinator.tickBlockRegions(this.level, members, pos -> pos, plugin, limiter));
+        // this measures real time, so a thread which gets a core late can make it take more than the least number of times
+        int split = 0;
+        while (WorldTickCoordinator.tickBlockRegions(this.level, members, pos -> pos, plugin, limiter)) {
+            assertTrue(++split < 200, "keeps splitting");
         }
-        for (int i = 0; i < SplitLimiter.MIN_PAUSE; ++i) {
+        assertTrue(split >= SplitLimiter.MIN_BAD, "gave up after " + split);
+        for (int i = 1; i < SplitLimiter.MIN_PAUSE; ++i) {
             assertFalse(WorldTickCoordinator.tickBlockRegions(this.level, members, pos -> pos, plugin, limiter));
         }
         assertTrue(WorldTickCoordinator.tickBlockRegions(this.level, members, pos -> pos, pos -> {}, limiter), "tries again");

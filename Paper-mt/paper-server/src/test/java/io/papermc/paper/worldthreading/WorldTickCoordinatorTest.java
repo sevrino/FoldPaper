@@ -63,6 +63,39 @@ class WorldTickCoordinatorTest {
     }
 
     @Test
+    void othersCanGetExclusiveAccessWhileOneWaitsForTheDisk() {
+        final java.util.concurrent.CountDownLatch waiting = new java.util.concurrent.CountDownLatch(1);
+        final java.util.concurrent.CountDownLatch read = new java.util.concurrent.CountDownLatch(1);
+        final AtomicBoolean stopped = new AtomicBoolean();
+        final AtomicBoolean overlapped = new AtomicBoolean();
+        WorldTickCoordinator.tickWorlds(this.levels.subList(0, 2), level -> {
+            try {
+                if (level == this.levels.get(0)) {
+                    WorldTickCoordinator.runStopped(() -> {
+                        waiting.countDown();
+                        try {
+                            assertTrue(read.await(10, TimeUnit.SECONDS), "the other world had to wait for this one");
+                        } catch (final InterruptedException ex) {
+                            throw new RuntimeException(ex);
+                        }
+                    });
+                    overlapped.set(stopped.get()); // must only continue once the other one is done
+                } else {
+                    assertTrue(waiting.await(10, TimeUnit.SECONDS));
+                    WorldTickCoordinator.enterExclusive();
+                    stopped.set(true);
+                    read.countDown();
+                    Thread.sleep(50L);
+                    stopped.set(false);
+                }
+            } catch (final InterruptedException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
+        assertFalse(overlapped.get());
+    }
+
+    @Test
     void twoWorldsRequestingExclusiveAccessDoNotDeadlock() throws Exception {
         final CyclicBarrier barrier = new CyclicBarrier(2);
         final AtomicInteger inside = new AtomicInteger();

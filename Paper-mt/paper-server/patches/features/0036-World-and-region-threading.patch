@@ -165,7 +165,7 @@ index 706f529a7d1064aad128b1ee8c82f6319daa8d01..5759ba16caa1045e1b7fd177b15a020a
  
      @Override
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java b/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
-index 4b9b5b4cb02f28978a907cc8dc5ea612e7f077bf..694450f52581f6d5df37170ddb3aa1077785b7c1 100644
+index 4b9b5b4cb02f28978a907cc8dc5ea612e7f077bf..0e52f44294f40e080f4da17dcc29ab881bdb456e 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
 @@ -120,6 +120,7 @@ public final class ChunkHolderManager {
@@ -192,15 +192,186 @@ index 4b9b5b4cb02f28978a907cc8dc5ea612e7f077bf..694450f52581f6d5df37170ddb3aa107
          final NewChunkHolder holder = this.getChunkHolder(chunkX, chunkZ);
          if (holder != null) {
              final PoiChunk ret = holder.getPoiChunk();
-@@ -1102,6 +1105,7 @@ public final class ChunkHolderManager {
+@@ -1100,53 +1103,123 @@ public final class ChunkHolderManager {
+         return null;
+     }
  
++    // Paper start - region threading; read without stopping other regions, and everything a search needs at once
      public PoiChunk loadPoiChunk(final int chunkX, final int chunkZ) {
++        return this.loadPoiChunk(chunkX, chunkZ, chunkX, chunkZ, chunkX, chunkZ);
++    }
++
++    private static final int MAX_POI_READ_AHEAD = 64;
++
++    /**
++     * Same, but also reads those of the given area which are missing, as the caller is likely to ask for them next. They
++     * are only read: each one is added to the world when it is asked for, like without this.
++     */
++    public PoiChunk loadPoiChunk(final int chunkX, final int chunkZ, final int minChunkX, final int minChunkZ, final int maxChunkX, final int maxChunkZ) {
          TickThread.ensureTickThread(this.world, chunkX, chunkZ, "Cannot create poi chunk off-main");
-+        if (io.papermc.paper.worldthreading.WorldTickCoordinator.isTickingRegion()) io.papermc.paper.worldthreading.WorldTickCoordinator.enterExclusive(); // Paper - region threading
-         PoiChunk ret;
+-        PoiChunk ret;
++        io.papermc.paper.worldthreading.WorldTickCoordinator.ensureChunkAccess(this.world, chunkX, chunkZ);
  
-         NewChunkHolder current = this.getChunkHolder(chunkX, chunkZ);
-@@ -1187,8 +1191,14 @@ public final class ChunkHolderManager {
+-        NewChunkHolder current = this.getChunkHolder(chunkX, chunkZ);
+-        if (current != null && (ret = current.getPoiChunk()) != null) {
+-            ret.load();
+-            return ret;
++        final NewChunkHolder current = this.getChunkHolder(chunkX, chunkZ);
++        if (current != null) {
++            final PoiChunk loaded = current.getPoiChunk();
++            if (loaded != null) {
++                addToWorld(loaded);
++                return loaded;
++            }
+         }
+ 
+-        final AtomicReference<PoiChunk> completed = new AtomicReference<>();
+-        final AtomicBoolean isCompleted = new AtomicBoolean();
+-        final Thread waiter = Thread.currentThread();
+-        final Long poiLoadId = ChunkTaskScheduler.getNextPoiLoadId();
+-        NewChunkHolder.GenericDataLoadTaskCallback loadTask = null;
+-        final ReentrantAreaLock.Node ticketLock = this.ticketLockArea.lock(chunkX, chunkZ);
+-        try {
+-            this.addTicketAtLevel(ChunkTaskScheduler.POI_LOAD, chunkX, chunkZ, MAX_TICKET_LEVEL, poiLoadId);
+-            final ReentrantAreaLock.Node schedulingLock = this.taskScheduler.schedulingLockArea.lock(chunkX, chunkZ);
+-            try {
+-                current = this.getOrCreateChunkHolder(chunkX, chunkZ);
+-                if (null == (ret = current.getPoiChunk())) {
+-                    loadTask = current.getOrLoadPoiData((final GenericDataLoadTask.TaskResult<PoiChunk, Throwable> result) -> {
+-                        completed.setPlain(result.left());
+-                        isCompleted.set(true);
+-                        LockSupport.unpark(waiter);
+-                    });
+-                    final ChunkLoadTask.PoiDataLoadTask poiLoad = current.getPoiDataLoadTask();
+-
+-                    if (poiLoad != null) {
+-                        poiLoad.raisePriority(Priority.BLOCKING);
++        final List<PoiRead> reads = new ArrayList<>();
++        final PoiRead requested = new PoiRead(chunkX, chunkZ);
++        reads.add(requested);
++        requested.start();
++        if ((maxChunkX - minChunkX + 1L) * (maxChunkZ - minChunkZ + 1L) <= MAX_POI_READ_AHEAD) {
++            for (int z = minChunkZ; z <= maxChunkZ; ++z) {
++                for (int x = minChunkX; x <= maxChunkX; ++x) {
++                    final NewChunkHolder holder = this.getChunkHolder(x, z);
++                    if ((x != chunkX || z != chunkZ) && (holder == null || holder.getPoiChunk() == null)) {
++                        final PoiRead read = new PoiRead(x, z);
++                        reads.add(read);
++                        read.start();
+                     }
+                 }
+-            } finally {
+-                this.taskScheduler.schedulingLockArea.unlock(schedulingLock);
+             }
++        }
++
++        // Note: no need to busy wait on the chunk queue, poi load will complete off-main
++        // the tickets keep all of them loaded, whatever others do in the meantime
++        io.papermc.paper.worldthreading.WorldTickCoordinator.runStopped(() -> reads.forEach(PoiRead::await));
++
++        addToWorld(requested.result);
++        reads.forEach(PoiRead::removeTicket);
++
++        return requested.result;
++    }
++
++    private static void addToWorld(final PoiChunk chunk) {
++        if (chunk.isLoaded()) {
++            return;
++        }
++        // only the sections which have something in them change what other regions use
++        final boolean scopedExclusive = !chunk.isEmpty() && io.papermc.paper.worldthreading.WorldTickCoordinator.enterScopedExclusive(chunk.world);
++        try {
++            chunk.load();
+         } finally {
+-            this.ticketLockArea.unlock(ticketLock);
++            if (scopedExclusive) io.papermc.paper.worldthreading.WorldTickCoordinator.exitScopedExclusive();
+         }
++    }
+ 
+-        if (loadTask != null) {
+-            loadTask.schedule();
++    private final class PoiRead {
+ 
+-            // Note: no need to busy wait on the chunk queue, poi load will complete off-main
++        private final int chunkX;
++        private final int chunkZ;
++        private final Long id = ChunkTaskScheduler.getNextPoiLoadId();
++        private final Thread waiter = Thread.currentThread();
++        private volatile boolean completed;
++        private PoiChunk result;
++
++        private PoiRead(final int chunkX, final int chunkZ) {
++            this.chunkX = chunkX;
++            this.chunkZ = chunkZ;
++        }
++
++        private void start() {
++            NewChunkHolder.GenericDataLoadTaskCallback loadTask = null;
++            final ReentrantAreaLock.Node ticketLock = ChunkHolderManager.this.ticketLockArea.lock(this.chunkX, this.chunkZ);
++            try {
++                ChunkHolderManager.this.addTicketAtLevel(ChunkTaskScheduler.POI_LOAD, this.chunkX, this.chunkZ, MAX_TICKET_LEVEL, this.id);
++                final ReentrantAreaLock.Node schedulingLock = ChunkHolderManager.this.taskScheduler.schedulingLockArea.lock(this.chunkX, this.chunkZ);
++                try {
++                    final NewChunkHolder holder = ChunkHolderManager.this.getOrCreateChunkHolder(this.chunkX, this.chunkZ);
++                    final PoiChunk loaded = holder.getPoiChunk();
++                    if (loaded != null) {
++                        this.result = loaded;
++                        this.completed = true;
++                    } else {
++                        loadTask = holder.getOrLoadPoiData((final GenericDataLoadTask.TaskResult<PoiChunk, Throwable> result) -> {
++                            this.result = result.left();
++                            this.completed = true;
++                            LockSupport.unpark(this.waiter);
++                        });
++                        final ChunkLoadTask.PoiDataLoadTask poiLoad = holder.getPoiDataLoadTask();
+ 
++                        if (poiLoad != null) {
++                            poiLoad.raisePriority(Priority.BLOCKING);
++                        }
++                    }
++                } finally {
++                    ChunkHolderManager.this.taskScheduler.schedulingLockArea.unlock(schedulingLock);
++                }
++            } finally {
++                ChunkHolderManager.this.ticketLockArea.unlock(ticketLock);
++            }
++
++            if (loadTask != null) {
++                loadTask.schedule();
++            }
++        }
++
++        private void await() {
+             boolean interrupted = false;
+-            while (!isCompleted.get()) {
++            while (!this.completed) {
+                 interrupted |= Thread.interrupted();
+                 LockSupport.park();
+             }
+@@ -1154,16 +1227,13 @@ public final class ChunkHolderManager {
+             if (interrupted) {
+                 Thread.currentThread().interrupt();
+             }
++        }
+ 
+-            ret = completed.getPlain();
+-        } // else: became loaded during the scheduling attempt, need to ensure load() is invoked
+-
+-        ret.load();
+-
+-        this.removeTicketAtLevel(ChunkTaskScheduler.POI_LOAD, chunkX, chunkZ, MAX_TICKET_LEVEL, poiLoadId);
+-
+-        return ret;
++        private void removeTicket() {
++            ChunkHolderManager.this.removeTicketAtLevel(ChunkTaskScheduler.POI_LOAD, this.chunkX, this.chunkZ, MAX_TICKET_LEVEL, this.id);
++        }
+     }
++    // Paper end - region threading
+ 
+     void addChangedStatuses(final List<NewChunkHolder> changedFullStatus) {
+         if (changedFullStatus.isEmpty()) {
+@@ -1187,8 +1257,14 @@ public final class ChunkHolderManager {
          ((ChunkSystemServerChunkCache)this.world.getChunkSource()).moonrise$chunkHolderUnload(holder);
          PlatformHooks.get().onChunkHolderDelete(this.world, holder.vanillaChunkHolder);
          this.chunkHolders.remove(CoordinateUtils.getChunkKey(holder.chunkX, holder.chunkZ));
@@ -215,7 +386,7 @@ index 4b9b5b4cb02f28978a907cc8dc5ea612e7f077bf..694450f52581f6d5df37170ddb3aa107
      // note: never call while inside the chunk system, this will absolutely break everything
      public void processUnloads() {
          TickThread.ensureTickThread("Cannot unload chunks off-main");
-@@ -1482,6 +1492,7 @@ public final class ChunkHolderManager {
+@@ -1482,6 +1558,7 @@ public final class ChunkHolderManager {
      }
  
      public boolean processTicketUpdates() {
@@ -265,9 +436,18 @@ index 91f790178c51b2caab353877d5531b0f913854d6..1bd35d85094b81a3688f8b2d8aa97ccc
      // note: we need to be very careful here with read and write, as for some reason they differ in behaviour
      //
 diff --git a/ca/spottedleaf/moonrise/patches/poi_lookup/PoiAccess.java b/ca/spottedleaf/moonrise/patches/poi_lookup/PoiAccess.java
-index 638f5cdd62c03edc6333e973a3875444dad8f8da..e7ad89b1ec1a141646e679398a982177821e6341 100644
+index 638f5cdd62c03edc6333e973a3875444dad8f8da..bbbf45964827bac63942d08f5e9b570f0b9d9f04 100644
 --- a/ca/spottedleaf/moonrise/patches/poi_lookup/PoiAccess.java
 +++ b/ca/spottedleaf/moonrise/patches/poi_lookup/PoiAccess.java
+@@ -167,7 +167,7 @@ public final class PoiAccess {
+                 }
+             }
+ 
+-            final Optional<PoiSection> poiSectionOptional = load ? poiStorage.getOrLoad(key) : poiStorage.get(key);
++            final Optional<PoiSection> poiSectionOptional = load ? poiStorage.getOrLoad(key, lowerX, lowerZ, upperX, upperZ) : poiStorage.get(key); // Paper - region threading; read the area at once
+ 
+             if (poiSectionOptional == null || !poiSectionOptional.isPresent()) {
+                 continue;
 @@ -329,6 +329,34 @@ public final class PoiAccess {
          return ret.isEmpty() ? null : ret.get(0);
      }
@@ -324,7 +504,7 @@ index 638f5cdd62c03edc6333e973a3875444dad8f8da..e7ad89b1ec1a141646e679398a982177
          queue.enqueue(centerKey);
  
          while (!queue.isEmpty()) {
-@@ -403,10 +440,16 @@ public final class PoiAccess {
+@@ -403,15 +440,21 @@ public final class PoiAccess {
                          final int neighbourY = sectionY + dy;
                          final int neighbourZ = sectionZ + dz;
  
@@ -344,6 +524,30 @@ index 638f5cdd62c03edc6333e973a3875444dad8f8da..e7ad89b1ec1a141646e679398a982177
                      }
                  }
              }
+ 
+-            final Optional<PoiSection> poiSectionOptional = load ? poiStorage.getOrLoad(key) : poiStorage.get(key);
++            final Optional<PoiSection> poiSectionOptional = load ? poiStorage.getOrLoad(key, lowerX, lowerZ, upperX, upperZ) : poiStorage.get(key); // Paper - region threading; read the area at once
+ 
+             if (poiSectionOptional == null || !poiSectionOptional.isPresent()) {
+                 continue;
+@@ -637,7 +680,7 @@ public final class PoiAccess {
+         for (int currZ = lowerZ; currZ <= upperZ; ++currZ) {
+             for (int currX = lowerX; currX <= upperX; ++currX) {
+                 for (int currY = lowerY; currY <= upperY; ++currY) { // vanilla searches the entire chunk because they're actually stupid. just search the sections we need
+-                    final Optional<PoiSection> poiSectionOptional = load ? poiStorage.getOrLoad(CoordinateUtils.getChunkSectionKey(currX, currY, currZ)) :
++                    final Optional<PoiSection> poiSectionOptional = load ? poiStorage.getOrLoad(CoordinateUtils.getChunkSectionKey(currX, currY, currZ), lowerX, lowerZ, upperX, upperZ) : // Paper - region threading; read the area at once
+                             poiStorage.get(CoordinateUtils.getChunkSectionKey(currX, currY, currZ));
+                     final PoiSection poiSection = poiSectionOptional == null ? null : poiSectionOptional.orElse(null);
+                     if (poiSection == null) {
+@@ -736,7 +779,7 @@ public final class PoiAccess {
+         for (int currZ = lowerZ; currZ <= upperZ; ++currZ) {
+             for (int currX = lowerX; currX <= upperX; ++currX) {
+                 for (int currY = lowerY; currY <= upperY; ++currY) { // vanilla searches the entire chunk because they're actually stupid. just search the sections we need
+-                    final Optional<PoiSection> poiSectionOptional = load ? poiStorage.getOrLoad(CoordinateUtils.getChunkSectionKey(currX, currY, currZ)) :
++                    final Optional<PoiSection> poiSectionOptional = load ? poiStorage.getOrLoad(CoordinateUtils.getChunkSectionKey(currX, currY, currZ), lowerX, lowerZ, upperX, upperZ) : // Paper - region threading; read the area at once
+                             poiStorage.get(CoordinateUtils.getChunkSectionKey(currX, currY, currZ));
+                     final PoiSection poiSection = poiSectionOptional == null ? null : poiSectionOptional.orElse(null);
+                     if (poiSection == null) {
 diff --git a/io/papermc/paper/entity/activation/ActivationRange.java b/io/papermc/paper/entity/activation/ActivationRange.java
 index b06a03d8bc7f9abf536592eadc34cb59b327951e..d0a7f1fdb7b501fd3b0181dbf61916297a15c71f 100644
 --- a/io/papermc/paper/entity/activation/ActivationRange.java
@@ -2773,10 +2977,35 @@ index 745f26d36a30a9f570bc989b97002c2723db4ba8..990efc06f233257891722f2e1c6c4140
  
      public static <T, U> BiPredicate<T, U> rememberPositives(final int invocations, final BiPredicate<T, U> predicate) {
 diff --git a/net/minecraft/world/entity/ai/village/poi/PoiManager.java b/net/minecraft/world/entity/ai/village/poi/PoiManager.java
-index 4a43f9e4735dd4ba8414e003ef733eaaa646b43a..af9156f1078e1a1a0eb4750b3217cce86e98bcfc 100644
+index 4a43f9e4735dd4ba8414e003ef733eaaa646b43a..d0c0eaa8b00b37460488186cfce8486760484ada 100644
 --- a/net/minecraft/world/entity/ai/village/poi/PoiManager.java
 +++ b/net/minecraft/world/entity/ai/village/poi/PoiManager.java
-@@ -194,11 +194,15 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+@@ -82,6 +82,15 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+ 
+     @Override
+     public Optional<PoiSection> getOrLoad(final long pos) {
++        // Paper start - region threading
++        final int x = ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkSectionX(pos);
++        final int z = ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkSectionZ(pos);
++        return this.getOrLoad(pos, x, z, x, z);
++    }
++
++    /** Same, but if it has to be read, those missing in the given area of chunks are read at the same time. */
++    public Optional<PoiSection> getOrLoad(final long pos, final int minChunkX, final int minChunkZ, final int maxChunkX, final int maxChunkZ) {
++        // Paper end - region threading
+         final int chunkX = ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkSectionX(pos);
+         final int chunkY = ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkSectionY(pos);
+         final int chunkZ = ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkSectionZ(pos);
+@@ -95,7 +104,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+             if (ret != null) {
+                 return ret.getSectionForVanilla(chunkY);
+             } else {
+-                return manager.loadPoiChunk(chunkX, chunkZ).getSectionForVanilla(chunkY);
++                return manager.loadPoiChunk(chunkX, chunkZ, minChunkX, minChunkZ, maxChunkX, maxChunkZ).getSectionForVanilla(chunkY);
+             }
+         }
+         // retain vanilla behavior: do not load section if out of bounds!
+@@ -194,11 +203,15 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
      }
  
      public @Nullable PoiRecord add(final BlockPos pos, final Holder<PoiType> type) {
@@ -2792,7 +3021,7 @@ index 4a43f9e4735dd4ba8414e003ef733eaaa646b43a..af9156f1078e1a1a0eb4750b3217cce8
      }
  
      public long getCountInRange(final Predicate<Holder<PoiType>> predicate, final BlockPos center, final int radius, final PoiManager.Occupancy occupancy) {
-@@ -360,6 +364,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+@@ -360,6 +373,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
      public Optional<BlockPos> take(
          final Predicate<Holder<PoiType>> predicate, final BiPredicate<Holder<PoiType>, BlockPos> filter, final BlockPos center, final int radius
      ) {
@@ -2800,7 +3029,7 @@ index 4a43f9e4735dd4ba8414e003ef733eaaa646b43a..af9156f1078e1a1a0eb4750b3217cce8
          // Paper start - optimise POI lookup
          final PoiRecord record = ca.spottedleaf.moonrise.patches.poi_lookup.PoiAccess.findAnyPoiRecord(
              (PoiManager)(Object)this, predicate, filter, center, radius, (double)((long)radius * (long)radius), PoiManager.Occupancy.HAS_SPACE, ca.spottedleaf.moonrise.patches.poi_lookup.PoiAccess.LOAD_FOR_SEARCHING
-@@ -372,6 +377,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+@@ -372,6 +386,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
          record.acquireTicket();
          return Optional.of(record.getPos());
          // Paper end - optimise POI lookup
@@ -2808,7 +3037,7 @@ index 4a43f9e4735dd4ba8414e003ef733eaaa646b43a..af9156f1078e1a1a0eb4750b3217cce8
      }
  
      public Optional<BlockPos> getRandom(
-@@ -400,9 +406,11 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+@@ -400,9 +415,11 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
      }
  
      public boolean release(final BlockPos pos) {
@@ -2820,7 +3049,7 @@ index 4a43f9e4735dd4ba8414e003ef733eaaa646b43a..af9156f1078e1a1a0eb4750b3217cce8
      }
  
      public boolean exists(final BlockPos pos, final Predicate<Holder<PoiType>> predicate) {
-@@ -420,8 +428,10 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+@@ -420,8 +437,10 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
  
      public int sectionsToVillage(final SectionPos sectionPos) {
          // Paper start - rewrite chunk system
@@ -2831,7 +3060,7 @@ index 4a43f9e4735dd4ba8414e003ef733eaaa646b43a..af9156f1078e1a1a0eb4750b3217cce8
          // Paper end - rewrite chunk system
      }
  
-@@ -485,6 +495,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+@@ -485,6 +504,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
      }
  
      public void ensureLoadedAndValid(final LevelReader reader, final BlockPos center, final int radius) {
@@ -2839,7 +3068,7 @@ index 4a43f9e4735dd4ba8414e003ef733eaaa646b43a..af9156f1078e1a1a0eb4750b3217cce8
          SectionPos.aroundChunk(
                  ChunkPos.containing(center), Math.floorDiv(radius, 16), this.levelHeightAccessor.getMinSectionY(), this.levelHeightAccessor.getMaxSectionY()
              )
-@@ -493,6 +504,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+@@ -493,6 +513,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
              .map(p -> p.getFirst().chunk())
              // Paper - rewrite chunk system
              .forEach(pos -> reader.getChunk(pos.x(), pos.z(), ChunkStatus.EMPTY));

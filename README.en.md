@@ -56,7 +56,7 @@ Each Minecraft version has its own branch.
 - **It handles about 2.3 times as many mobs without lag** (from about 10,500 to 23,700).
 - When everything is crowded in one place, the area cannot be split and the gain is small (1.4x for villagers).
 
-Measured on an Apple M2 (8 cores) without players. Chunk sending and network load are not included, so the gain on a real server may be smaller.
+Measured on an Apple M2 (8 cores) with 4 ticking threads (the default at that time) and without players. All CPU threads are used now. Chunk sending and network load are not included, so the gain on a real server may be smaller.
 
 ## How it works
 
@@ -327,7 +327,7 @@ If you start the server yourself, put them before `-jar`.
 | Option | Default | Description |
 |---|---|---|
 | `-Dpaper.world-threading` | `true` | `false` turns all multithreading off |
-| `-Dpaper.world-threading.threads` | Half of the CPU threads (at least 2) | Number of ticking threads, including the main thread |
+| `-Dpaper.world-threading.threads` | All CPU threads (at least 2) | Number of ticking threads, including the main thread. A tick is only split into as many parts as there are distant regions or worlds, so more threads help little if everything is in one place |
 | `-Dpaper.region-threading` | `true` | Region threading. `false` turns it off |
 | `-Dpaper.region-threading.min-entities` | `100` | A world with fewer entities is not split |
 | `-Dpaper.region-threading.min-blocks` | `128` | Not split with fewer chunks or block entities (such as hoppers) than this |
