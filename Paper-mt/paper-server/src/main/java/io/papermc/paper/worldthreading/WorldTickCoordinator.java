@@ -84,6 +84,9 @@ public final class WorldTickCoordinator {
     static final boolean DEBUG = Boolean.getBoolean("paper.world-threading.debug");
     private static final Set<String> SEEN_CALLERS = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
+    /** Whether mobs put off a search for points of interest until those are read from the disk, see PoiManager. */
+    public static final boolean DEFER_POI_SEARCHES = ENABLED && Boolean.parseBoolean(System.getProperty("paper.world-threading.defer-poi-searches", "true"));
+
     private static final Object MONITOR = new Object();
     /** The thread in the serial or exclusive section. */
     private static final AtomicReference<@Nullable Thread> OWNER = new AtomicReference<>();
