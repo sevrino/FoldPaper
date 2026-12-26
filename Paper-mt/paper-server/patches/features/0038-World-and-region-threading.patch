@@ -563,6 +563,40 @@ index 891a4d2ce29a3954c10ad1a091ef8247a6b7a7cc..57736db0fd26973a459941cdb822d285
          org.spigotmc.AsyncCatcher.catchOp("Cannot perform command async");
          // Paper end
          CommandSourceStack sender = command.getContext().getSource();
+diff --git a/net/minecraft/core/Holder.java b/net/minecraft/core/Holder.java
+index 72582907823feecd39ba89e47e818d5a6b8e9051..b8719e158564877e8574c45852b354690ed3eb44 100644
+--- a/net/minecraft/core/Holder.java
++++ b/net/minecraft/core/Holder.java
+@@ -134,6 +134,7 @@ public sealed interface Holder<T> permits Holder.Direct, Holder.Reference {
+     non-sealed class Reference<T> implements Holder<T> {
+         private final HolderOwner<T> owner;
+         private @Nullable Set<TagKey<T>> tags;
++        private int hotTags; // Paper - tags in bits - 0 if not bound
+         private @Nullable DataComponentMap components;
+         private final Holder.Reference.Type type;
+         private @Nullable ResourceKey<T> key;
+@@ -195,6 +196,13 @@ public sealed interface Holder<T> permits Holder.Direct, Holder.Reference {
+             return this.boundTags().contains(tag);
+         }
+ 
++        // Paper start - tags in bits
++        /** Same as asking {@link #is(TagKey)} for each of the {@link io.papermc.paper.worldthreading.HotTags} in the mask until one is found. */
++        public final boolean isAnyOf(final int hotTags) {
++            return io.papermc.paper.worldthreading.HotTags.hasAny(this.hotTags, hotTags);
++        }
++        // Paper end - tags in bits
++
+         @Override
+         public boolean is(final Holder<T> holder) {
+             return holder.is(this.key());
+@@ -252,6 +260,7 @@ public sealed interface Holder<T> permits Holder.Direct, Holder.Reference {
+         }
+ 
+         void bindTags(final Collection<TagKey<T>> tags) {
++            this.hotTags = io.papermc.paper.worldthreading.HotTags.of(tags); // Paper - tags in bits
+             this.tags = it.unimi.dsi.fastutil.objects.ReferenceSets.unmodifiable(new it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<>(tags)); // Paper - use reference set because TagKey are interned
+         }
+ 
 diff --git a/net/minecraft/core/Rotations.java b/net/minecraft/core/Rotations.java
 index 0d5805a9002854ea2666ef3bc792e61f016ffd34..98844dc105e6f5af58264c0399021436e56583c1 100644
 --- a/net/minecraft/core/Rotations.java
@@ -1736,7 +1770,7 @@ index b4a076292c17a9216764db4e0074315eca3127aa..cceca0f801199a42b0abc09b17d76650
  
              Value result = this.computeValueNotPositional();
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index bea975af0b8be42883bac92d0366cf93ebadc0fc..d324497a622b03fb2827f50074451c08c5f27f3b 100644
+index bea975af0b8be42883bac92d0366cf93ebadc0fc..3dbd6976ced6a1ba3eef467f66e6020f5d6476f2 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
 @@ -174,32 +174,7 @@ public abstract class Entity
@@ -1781,7 +1815,17 @@ index bea975af0b8be42883bac92d0366cf93ebadc0fc..d324497a622b03fb2827f50074451c08
      private final VecDeltaCodec packetPositionCodec = new VecDeltaCodec();
      public boolean needsSync;
      public boolean syncPosition;
-@@ -4202,6 +4178,7 @@ public abstract class Entity
+@@ -1579,8 +1555,7 @@ public abstract class Entity
+             }
+ 
+             BlockState belowState = this.level().getBlockState(getOnPos);
+-            return (!(offset <= 0.5) || !belowState.is(BlockTags.FENCES))
+-                    && !belowState.is(BlockTags.WALLS)
++            return !belowState.isAnyOf(offset <= 0.5 ? io.papermc.paper.worldthreading.HotTags.FENCES | io.papermc.paper.worldthreading.HotTags.WALLS : io.papermc.paper.worldthreading.HotTags.WALLS) // Paper - tags in bits
+                     && !(belowState.getBlock() instanceof FenceGateBlock)
+                 ? getOnPos.atY(Mth.floor(this.position.y - offset))
+                 : getOnPos;
+@@ -4202,6 +4177,7 @@ public abstract class Entity
      }
  
      public @Nullable Entity teleport(TeleportTransition transition) { // Paper - remove param final
@@ -1869,7 +1913,7 @@ index 98034a4c96bf2972316078d3b3a49140921aab50..54a30b97ab562e3274d0b44ebea8a73a
                  // Paper start - Expand EntityUnleashEvent
                  final org.bukkit.event.entity.EntityUnleashEvent event = new org.bukkit.event.entity.EntityUnleashEvent(
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 0aabee33497faf8179bfa0f79a52e017ccd2eb5c..e973442e13e541ab759536442ff2323f77404714 100644
+index 0aabee33497faf8179bfa0f79a52e017ccd2eb5c..687d0fe6e9b68853c6eb5e104a63dc31c4ca9b0f 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
 @@ -1440,6 +1440,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
@@ -1904,6 +1948,15 @@ index 0aabee33497faf8179bfa0f79a52e017ccd2eb5c..e973442e13e541ab759536442ff2323f
      }
  
      protected void handleKillingBlow() {
+@@ -2181,7 +2185,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+             BlockState state = this.getInBlockState();
+             if (this.isFallFlying() && state.is(BlockTags.CAN_GLIDE_THROUGH)) {
+                 return false;
+-            } else if (state.is(BlockTags.CLIMBABLE)) {
++            } else if (state.isAnyOf(io.papermc.paper.worldthreading.HotTags.CLIMBABLE)) { // Paper - tags in bits
+                 this.lastClimbablePos = Optional.of(ladderCheckPos);
+                 return true;
+             } else if (state.getBlock() instanceof TrapDoorBlock && this.trapdoorUsableAsLadder(ladderCheckPos, state)) {
 @@ -4953,7 +4957,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
  
      @Override
@@ -1935,12 +1988,27 @@ index 92ce15b22517bda5033e6377c76abaa6a9d68d03..ee488c3fff8ecb678a6fe1860885a6ce
  
      public void setTarget(final @Nullable LivingEntity target) {
 diff --git a/net/minecraft/world/entity/ai/Brain.java b/net/minecraft/world/entity/ai/Brain.java
-index 2b22bbfac4e324969e7cff368c690ee915d33a66..e240997a8da9a516f25d1e011371d5eedac1a167 100644
+index 2b22bbfac4e324969e7cff368c690ee915d33a66..0e01237e80cb4e2e0eb0a1345b168ec7bb9143fa 100644
 --- a/net/minecraft/world/entity/ai/Brain.java
 +++ b/net/minecraft/world/entity/ai/Brain.java
-@@ -39,7 +39,48 @@ public class Brain<E extends LivingEntity> {
+@@ -37,9 +37,62 @@ import org.jspecify.annotations.Nullable;
+ 
+ public class Brain<E extends LivingEntity> {
      private static final int SCHEDULE_UPDATE_DELAY = 20;
-     private final Map<MemoryModuleType<?>, MemorySlot<?>> memories = Maps.newHashMap();
+-    private final Map<MemoryModuleType<?>, MemorySlot<?>> memories = Maps.newHashMap();
++    // Paper start - find memories without hashing
++    private static final int MAX_INDEXED_MEMORIES = 1024; // types created later than this, which only plugins can do, are looked up in the map
++    private static final MemorySlot<?>[] NO_SLOTS = new MemorySlot<?>[0];
++    private final Map<MemoryModuleType<?>, MemorySlot<?>> registeredMemories = Maps.newHashMap(); // only used by this class
++    private final io.papermc.paper.worldthreading.WatchedMap<MemoryModuleType<?>, MemorySlot<?>> watchedMemories = new io.papermc.paper.worldthreading.WatchedMap<>(this.registeredMemories);
++    // the name plugins know. Once one uses or replaces it, this entity looks into the map again as it can change at any time
++    private final Map<MemoryModuleType<?>, MemorySlot<?>> memories = this.watchedMemories;
++    private @Nullable MemorySlot<?>[] slotByIndex = NO_SLOTS; // the same slots by MemoryModuleType.memoryIndex
++
++    private Map<MemoryModuleType<?>, MemorySlot<?>> memories() {
++        return this.memories == this.watchedMemories ? this.registeredMemories : this.memories;
++    }
++    // Paper end - find memories without hashing
      private final Map<SensorType<? extends Sensor<? super E>>, Sensor<? super E>> sensors = Maps.newLinkedHashMap();
 -    private final Map<Integer, Map<Activity, Set<BehaviorControl<? super E>>>> availableBehaviorsByPriority = Maps.newTreeMap();
 +
@@ -1988,7 +2056,7 @@ index 2b22bbfac4e324969e7cff368c690ee915d33a66..e240997a8da9a516f25d1e011371d5ee
      private @Nullable EnvironmentAttribute<Activity> schedule;
      private final Map<Activity, Set<Pair<MemoryModuleType<?>, MemoryStatus>>> activityRequirements = Maps.newHashMap();
      private final Map<Activity, Set<MemoryModuleType<?>>> activityMemoriesToEraseWhenStopped = Maps.newHashMap();
-@@ -82,6 +123,7 @@ public class Brain<E extends LivingEntity> {
+@@ -82,6 +135,7 @@ public class Brain<E extends LivingEntity> {
          for (SensorType<? extends Sensor<? super E>> sensorType : sensorTypes) {
              Sensor<? super E> newSensor = (Sensor<? super E>)sensorType.create();
              newSensor.randomlyDelayStart(randomSource);
@@ -1996,7 +2064,59 @@ index 2b22bbfac4e324969e7cff368c690ee915d33a66..e240997a8da9a516f25d1e011371d5ee
              this.sensors.put(sensorType, newSensor);
  
              for (MemoryModuleType<?> type : newSensor.requires()) {
-@@ -268,6 +310,24 @@ public class Brain<E extends LivingEntity> {
+@@ -102,7 +156,17 @@ public class Brain<E extends LivingEntity> {
+     }
+ 
+     private void registerMemory(final MemoryModuleType<?> memoryType) {
+-        this.memories.putIfAbsent(memoryType, MemorySlot.create());
++        // Paper start - find memories without hashing
++        final Map<MemoryModuleType<?>, MemorySlot<?>> memories = this.memories();
++        memories.putIfAbsent(memoryType, MemorySlot.create());
++        final int index = memoryType.memoryIndex;
++        if (index < MAX_INDEXED_MEMORIES) {
++            if (index >= this.slotByIndex.length) {
++                this.slotByIndex = java.util.Arrays.copyOf(this.slotByIndex, index + 1);
++            }
++            this.slotByIndex[index] = memories.get(memoryType);
++        }
++        // Paper end - find memories without hashing
+     }
+ 
+     public Brain() {
+@@ -135,7 +199,13 @@ public class Brain<E extends LivingEntity> {
+     }
+ 
+     private <T> @Nullable MemorySlot<T> getMemorySlotIfPresent(final MemoryModuleType<T> memoryType) {
+-        return (MemorySlot<T>)this.memories.get(memoryType);
++        // Paper start - find memories without hashing
++        if (memoryType != null && memoryType.memoryIndex < MAX_INDEXED_MEMORIES && this.memories == this.watchedMemories && !this.watchedMemories.used()) {
++            final @Nullable MemorySlot<?>[] slots = this.slotByIndex;
++            return memoryType.memoryIndex < slots.length ? (MemorySlot<T>)slots[memoryType.memoryIndex] : null;
++        }
++        return (MemorySlot<T>)this.memories().get(memoryType);
++        // Paper end - find memories without hashing
+     }
+ 
+     private <T> MemorySlot<T> getMemorySlot(final MemoryModuleType<T> memoryType) {
+@@ -152,7 +222,7 @@ public class Brain<E extends LivingEntity> {
+     }
+ 
+     public void clearMemories() {
+-        this.memories.values().forEach(MemorySlot::clear);
++        this.memories().values().forEach(MemorySlot::clear);
+     }
+ 
+     public <U> void eraseMemory(final MemoryModuleType<U> type) {
+@@ -227,7 +297,7 @@ public class Brain<E extends LivingEntity> {
+     }
+ 
+     public void forEach(final Brain.Visitor visitor) {
+-        this.memories.forEach((memoryModuleType, slot) -> callVisitor(visitor, (MemoryModuleType<?>)memoryModuleType, (MemorySlot<?>)slot));
++        this.memories().forEach((memoryModuleType, slot) -> callVisitor(visitor, (MemoryModuleType<?>)memoryModuleType, (MemorySlot<?>)slot));
+     }
+ 
+     private static <U> void callVisitor(final Brain.Visitor visitor, final MemoryModuleType<U> memoryModuleType, final MemorySlot<?> slot) {
+@@ -268,6 +338,24 @@ public class Brain<E extends LivingEntity> {
      public List<BehaviorControl<? super E>> getRunningBehaviors() {
          List<BehaviorControl<? super E>> runningBehaviours = new ObjectArrayList<>();
  
@@ -2021,7 +2141,7 @@ index 2b22bbfac4e324969e7cff368c690ee915d33a66..e240997a8da9a516f25d1e011371d5ee
          for (Map<Activity, Set<BehaviorControl<? super E>>> behavioursByActivities : this.availableBehaviorsByPriority.values()) {
              for (Set<BehaviorControl<? super E>> behaviors : behavioursByActivities.values()) {
                  for (BehaviorControl<? super E> behavior : behaviors) {
-@@ -366,7 +426,9 @@ public class Brain<E extends LivingEntity> {
+@@ -366,7 +454,9 @@ public class Brain<E extends LivingEntity> {
                  this.registerMemory(requiredMemory);
              }
  
@@ -2032,22 +2152,22 @@ index 2b22bbfac4e324969e7cff368c690ee915d33a66..e240997a8da9a516f25d1e011371d5ee
                  .computeIfAbsent(pair.getFirst(), key -> Maps.newHashMap())
                  .computeIfAbsent(activity, key -> Sets.newLinkedHashSet())
                  .add(behavior);
-@@ -375,18 +437,30 @@ public class Brain<E extends LivingEntity> {
+@@ -375,18 +465,30 @@ public class Brain<E extends LivingEntity> {
  
      @VisibleForTesting
      public void removeAllBehaviors() {
 -        this.availableBehaviorsByPriority.clear();
 +        this.flatBehaviors = null; // Paper - walk the behaviors in arrays
 +        this.behaviorsForChange().clear(); // Paper - walk the behaviors in arrays
-     }
- 
++    }
++
 +    // Paper start - walk the behaviors in arrays
 +    private Map<Integer, Map<Activity, Set<BehaviorControl<? super E>>>> behaviorsForChange() {
 +        // unwrapped, as this class itself changing them does not count as use
 +        return this.availableBehaviorsByPriority == this.watchedBehaviors ? this.behaviorsByPriority : this.availableBehaviorsByPriority;
-+    }
+     }
 +    // Paper end - walk the behaviors in arrays
-+
+ 
      public boolean isActive(final Activity activity) {
          return this.activeActivities.contains(activity);
      }
@@ -2064,7 +2184,16 @@ index 2b22bbfac4e324969e7cff368c690ee915d33a66..e240997a8da9a516f25d1e011371d5ee
      }
  
      private void tickSensors(final ServerLevel level, final E body) {
-@@ -410,6 +484,27 @@ public class Brain<E extends LivingEntity> {
+@@ -396,7 +498,7 @@ public class Brain<E extends LivingEntity> {
+     }
+ 
+     private void forgetOutdatedMemories() {
+-        this.memories.values().forEach(MemorySlot::tick);
++        this.memories().values().forEach(MemorySlot::tick);
+     }
+ 
+     public void stopAll(final ServerLevel level, final E body) {
+@@ -410,6 +512,27 @@ public class Brain<E extends LivingEntity> {
      private void startEachNonRunningBehavior(final ServerLevel level, final E body) {
          long time = level.getGameTime();
  
@@ -2092,12 +2221,12 @@ index 2b22bbfac4e324969e7cff368c690ee915d33a66..e240997a8da9a516f25d1e011371d5ee
          for (Map<Activity, Set<BehaviorControl<? super E>>> behavioursByActivities : this.availableBehaviorsByPriority.values()) {
              for (Entry<Activity, Set<BehaviorControl<? super E>>> behavioursForActivity : behavioursByActivities.entrySet()) {
                  Activity activity = behavioursForActivity.getKey();
-@@ -453,7 +548,7 @@ public class Brain<E extends LivingEntity> {
+@@ -453,7 +576,7 @@ public class Brain<E extends LivingEntity> {
      }
  
      public boolean isBrainDead() {
 -        return this.memories.isEmpty() && this.sensors.isEmpty() && this.availableBehaviorsByPriority.isEmpty();
-+        return this.memories.isEmpty() && this.sensors.isEmpty() && this.behaviorsForChange().isEmpty();
++        return this.memories().isEmpty() && this.sensors.isEmpty() && this.behaviorsForChange().isEmpty();
      }
  
      @FunctionalInterface
@@ -2133,10 +2262,26 @@ index 68bad6752bd313ca3ebde7fd4e3b2c46c5dee3ef..a65873bbc67d166f47d3615a59b60dfd
          AttributeInstance ownAttribute = this.attributes.get(attribute);
          return ownAttribute != null ? ownAttribute.getBaseValue() : this.supplier.getBaseValue(attribute);
 diff --git a/net/minecraft/world/entity/ai/behavior/Behavior.java b/net/minecraft/world/entity/ai/behavior/Behavior.java
-index f78464bcbf82fdc7cbf43c2ee586586b2cdfa552..6d6e60c68b49b67a45605524fa7f027adff20dcf 100644
+index f78464bcbf82fdc7cbf43c2ee586586b2cdfa552..01474f31923a0db00ce04f1b21a6fe2bd9b5da20 100644
 --- a/net/minecraft/world/entity/ai/behavior/Behavior.java
 +++ b/net/minecraft/world/entity/ai/behavior/Behavior.java
-@@ -39,6 +39,19 @@ public abstract class Behavior<E extends LivingEntity> implements BehaviorContro
+@@ -11,6 +11,7 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
+ public abstract class Behavior<E extends LivingEntity> implements BehaviorControl<E> {
+     public static final int DEFAULT_DURATION = 60;
+     protected final Map<MemoryModuleType<?>, MemoryStatus> entryCondition;
++    private final io.papermc.paper.worldthreading.@org.jspecify.annotations.Nullable MemoryConditions entryConditionArrays; // Paper - check memories in arrays
+     private Behavior.Status status = Behavior.Status.STOPPED;
+     private long endTimestamp;
+     private final int minDuration;
+@@ -29,6 +30,7 @@ public abstract class Behavior<E extends LivingEntity> implements BehaviorContro
+         this.minDuration = minDuration;
+         this.maxDuration = maxDuration;
+         this.entryCondition = entryCondition;
++        this.entryConditionArrays = io.papermc.paper.worldthreading.MemoryConditions.of(entryCondition); // Paper - check memories in arrays
+         // Paper start - configurable behavior tick rate and timings
+         String key = this.getClass().getName();
+         int lastSeparator = key.lastIndexOf('.');
+@@ -39,6 +41,19 @@ public abstract class Behavior<E extends LivingEntity> implements BehaviorContro
          // Paper end - configurable behavior tick rate and timings
      }
  
@@ -2156,7 +2301,7 @@ index f78464bcbf82fdc7cbf43c2ee586586b2cdfa552..6d6e60c68b49b67a45605524fa7f027a
      @Override
      public Behavior.Status getStatus() {
          return this.status;
-@@ -59,6 +72,7 @@ public abstract class Behavior<E extends LivingEntity> implements BehaviorContro
+@@ -59,6 +74,7 @@ public abstract class Behavior<E extends LivingEntity> implements BehaviorContro
          // Paper end - configurable behavior tick rate and timings
          if (this.hasRequiredMemories(body) && this.checkExtraStartConditions(level, body)) {
              this.status = Behavior.Status.RUNNING;
@@ -2164,6 +2309,14 @@ index f78464bcbf82fdc7cbf43c2ee586586b2cdfa552..6d6e60c68b49b67a45605524fa7f027a
              int duration = this.minDuration + level.getRandom().nextInt(this.maxDuration + 1 - this.minDuration);
              this.endTimestamp = timestamp + duration;
              this.start(level, body, timestamp);
+@@ -110,6 +126,7 @@ public abstract class Behavior<E extends LivingEntity> implements BehaviorContro
+     }
+ 
+     protected boolean hasRequiredMemories(final E body) {
++        if (this.entryConditionArrays != null) return this.entryConditionArrays.areMet(body); // Paper - check memories in arrays
+         for (Entry<MemoryModuleType<?>, MemoryStatus> entry : this.entryCondition.entrySet()) {
+             MemoryModuleType<?> memoryType = entry.getKey();
+             MemoryStatus requiredStatus = entry.getValue();
 diff --git a/net/minecraft/world/entity/ai/behavior/BehaviorControl.java b/net/minecraft/world/entity/ai/behavior/BehaviorControl.java
 index e8d41e9ec02de957f6b745582c239048e079580a..49f30e9e18533c42d5f22eda4aa93021fee430b1 100644
 --- a/net/minecraft/world/entity/ai/behavior/BehaviorControl.java
@@ -2213,10 +2366,25 @@ index d78ec930cec1db1b16575eb50df0a615943937fb..c84fbee65c708f65ae2118940b4229ef
          this.endTimestamp = timestamp + duration;
          return true;
 diff --git a/net/minecraft/world/entity/ai/behavior/GateBehavior.java b/net/minecraft/world/entity/ai/behavior/GateBehavior.java
-index 3adfb334068d3722329f91011c41d5e59b1956c9..a98d8879b2d4c11f263c0e43fb35a25cfc2af959 100644
+index 3adfb334068d3722329f91011c41d5e59b1956c9..402744578bdcd1a2e76bdfcf8ed2345385a19b10 100644
 --- a/net/minecraft/world/entity/ai/behavior/GateBehavior.java
 +++ b/net/minecraft/world/entity/ai/behavior/GateBehavior.java
-@@ -36,6 +36,19 @@ public class GateBehavior<E extends LivingEntity> implements BehaviorControl<E>
+@@ -16,6 +16,7 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
+ 
+ public class GateBehavior<E extends LivingEntity> implements BehaviorControl<E> {
+     private final Map<MemoryModuleType<?>, MemoryStatus> entryCondition;
++    private final io.papermc.paper.worldthreading.@org.jspecify.annotations.Nullable MemoryConditions entryConditionArrays; // Paper - check memories in arrays
+     private final Set<MemoryModuleType<?>> exitErasedMemories;
+     private final GateBehavior.OrderPolicy orderPolicy;
+     private final GateBehavior.RunningPolicy runningPolicy;
+@@ -30,12 +31,26 @@ public class GateBehavior<E extends LivingEntity> implements BehaviorControl<E>
+         final List<Pair<? extends BehaviorControl<? super E>, Integer>> behaviors
+     ) {
+         this.entryCondition = entryCondition;
++        this.entryConditionArrays = io.papermc.paper.worldthreading.MemoryConditions.of(entryCondition); // Paper - check memories in arrays
+         this.exitErasedMemories = exitErasedMemories;
+         this.orderPolicy = orderPolicy;
+         this.runningPolicy = runningPolicy;
          behaviors.forEach(entry -> this.behaviors.add(entry.getFirst(), entry.getSecond()));
      }
  
@@ -2236,7 +2404,15 @@ index 3adfb334068d3722329f91011c41d5e59b1956c9..a98d8879b2d4c11f263c0e43fb35a25c
      @Override
      public Behavior.Status getStatus() {
          return this.status;
-@@ -68,6 +81,7 @@ public class GateBehavior<E extends LivingEntity> implements BehaviorControl<E>
+@@ -53,6 +68,7 @@ public class GateBehavior<E extends LivingEntity> implements BehaviorControl<E>
+     }
+ 
+     private boolean hasRequiredMemories(final E body) {
++        if (this.entryConditionArrays != null) return this.entryConditionArrays.areMet(body); // Paper - check memories in arrays
+         for (Entry<MemoryModuleType<?>, MemoryStatus> entry : this.entryCondition.entrySet()) {
+             MemoryModuleType<?> memoryType = entry.getKey();
+             MemoryStatus requiredStatus = entry.getValue();
+@@ -68,6 +84,7 @@ public class GateBehavior<E extends LivingEntity> implements BehaviorControl<E>
      public final boolean tryStart(final ServerLevel level, final E body, final long timestamp) {
          if (this.hasRequiredMemories(body)) {
              this.status = Behavior.Status.RUNNING;
@@ -2244,23 +2420,41 @@ index 3adfb334068d3722329f91011c41d5e59b1956c9..a98d8879b2d4c11f263c0e43fb35a25c
              this.orderPolicy.apply(this.behaviors);
              this.runningPolicy.apply(this.behaviors, level, body, timestamp); // Paper - Perf: Remove streams from hot code
              return true;
-@@ -84,10 +98,13 @@ public class GateBehavior<E extends LivingEntity> implements BehaviorControl<E>
+@@ -79,22 +96,29 @@ public class GateBehavior<E extends LivingEntity> implements BehaviorControl<E>
+     @Override
+     public final void tickOrStop(final ServerLevel level, final E body, final long timestamp) {
+         // Paper start - Perf: Remove streams from hot code
+-        for (final BehaviorControl<? super E> behavior : this.behaviors) {
++        // Paper start - walk the entries without an iterator, which every running gate does twice per tick
++        for (int i = 0; i < this.behaviors.size(); ++i) {
++            final BehaviorControl<? super E> behavior = this.behaviors.get(i);
+             if (behavior.getStatus() == Behavior.Status.RUNNING) {
                  behavior.tickOrStop(level, body, timestamp);
              }
          }
 -        // Paper end - Perf: Remove streams from hot code
 -        if (this.behaviors.stream().noneMatch(behavior -> behavior.getStatus() == Behavior.Status.RUNNING)) {
 -            this.doStop(level, body, timestamp);
-+        for (final BehaviorControl<? super E> behavior : this.behaviors) {
-+            if (behavior.getStatus() == Behavior.Status.RUNNING) {
++        for (int i = 0; i < this.behaviors.size(); ++i) { // only now, as a behavior can start or stop others
++            if (this.behaviors.get(i).getStatus() == Behavior.Status.RUNNING) {
 +                return;
 +            }
          }
++        // Paper end - walk the entries without an iterator
 +        this.doStop(level, body, timestamp);
 +        // Paper end - Perf: Remove streams from hot code
      }
  
      @Override
+     public final void doStop(final ServerLevel level, final E body, final long timestamp) {
+         this.status = Behavior.Status.STOPPED;
+         // Paper start - Perf: Remove streams from hot code
+-        for (final BehaviorControl<? super E> behavior : this.behaviors) {
++        for (int i = 0; i < this.behaviors.size(); ++i) { // Paper - walk the entries without an iterator
++            final BehaviorControl<? super E> behavior = this.behaviors.get(i);
+             if (behavior.getStatus() == Behavior.Status.RUNNING) {
+                 behavior.doStop(level, body, timestamp);
+             }
 diff --git a/net/minecraft/world/entity/ai/behavior/OneShot.java b/net/minecraft/world/entity/ai/behavior/OneShot.java
 index d7b97e35e1aa5264f191048cb448d18d28f75ea8..73a3559714063275b36ad641c71b339338503d65 100644
 --- a/net/minecraft/world/entity/ai/behavior/OneShot.java
@@ -2293,6 +2487,48 @@ index d7b97e35e1aa5264f191048cb448d18d28f75ea8..73a3559714063275b36ad641c71b3393
              return true;
          } else {
              return false;
+diff --git a/net/minecraft/world/entity/ai/behavior/ShufflingList.java b/net/minecraft/world/entity/ai/behavior/ShufflingList.java
+index 909a44b7897bfcb250f82e0a703606d79ee22f29..b599d3ef1e5565ba5032655d5462d31a350519ff 100644
+--- a/net/minecraft/world/entity/ai/behavior/ShufflingList.java
++++ b/net/minecraft/world/entity/ai/behavior/ShufflingList.java
+@@ -56,6 +56,16 @@ public class ShufflingList<U> implements Iterable<U> {
+         // Paper end - Fix Concurrency issue in ShufflingList during worldgen
+     }
+ 
++    // Paper start - walk the entries without an iterator
++    int size() {
++        return this.entries.size();
++    }
++
++    U get(final int index) {
++        return this.entries.get(index).data;
++    }
++    // Paper end - walk the entries without an iterator
++
+     public Stream<U> stream() {
+         return this.entries.stream().map(ShufflingList.WeightedEntry::getData);
+     }
+diff --git a/net/minecraft/world/entity/ai/behavior/declarative/BehaviorBuilder.java b/net/minecraft/world/entity/ai/behavior/declarative/BehaviorBuilder.java
+index b3f11434b1ce5a6b74c9f47b300f811c6bb55655..5e0767ad117be6de34f75c35032218f811bc7fd3 100644
+--- a/net/minecraft/world/entity/ai/behavior/declarative/BehaviorBuilder.java
++++ b/net/minecraft/world/entity/ai/behavior/declarative/BehaviorBuilder.java
+@@ -427,9 +427,16 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
+     private static final class PureMemory<E extends LivingEntity, F extends K1, Value> extends BehaviorBuilder<E, MemoryAccessor<F, Value>> {
+         private PureMemory(final MemoryCondition<F, Value> condition) {
+             super(new BehaviorBuilder.TriggerWithResult<E, MemoryAccessor<F, Value>>() {
++                // Paper start - most are not met, which can be told without creating an Optional
++                private final MemoryModuleType<Value> memory = condition.memory();
++                private final net.minecraft.world.entity.ai.memory.@Nullable MemoryStatus required = condition instanceof MemoryCondition.Absent
++                    || condition instanceof MemoryCondition.Present || condition instanceof MemoryCondition.Registered ? condition.condition() : null; // one of a plugin decides itself
++                // Paper end - most are not met, which can be told without creating an Optional
++
+                 @Override
+                 public @Nullable MemoryAccessor<F, Value> tryTrigger(final ServerLevel level, final E body, final long timestamp) {
+                     Brain<?> brain = body.getBrain();
++                    if (this.required != null && !brain.checkMemory(this.memory, this.required)) return null; // Paper - most are not met, which can be told without creating an Optional
+                     Optional<Value> value = brain.getMemoryInternal(condition.memory());
+                     return value == null ? null : condition.createAccessor(brain, value);
+                 }
 diff --git a/net/minecraft/world/entity/ai/goal/GoalSelector.java b/net/minecraft/world/entity/ai/goal/GoalSelector.java
 index 0439543fbb25ddb974550fe9dbdaa479e330937d..07c3a307738a59a27768cd46ffb8d92d2a7982af 100644
 --- a/net/minecraft/world/entity/ai/goal/GoalSelector.java
@@ -2381,6 +2617,21 @@ index 7f93335c30da56c913e1fbae4b8b82f3c7e051e9..6ca5e150d58e32f9e8214e12e8294a24
      @Override
      protected boolean isValidTarget(final LevelReader level, final BlockPos pos) {
          ChunkAccess chunk = level.getChunkIfLoadedImmediately(pos.getX() >> 4, pos.getZ() >> 4); // Paper - Prevent AI rules from loading chunks
+diff --git a/net/minecraft/world/entity/ai/memory/MemoryModuleType.java b/net/minecraft/world/entity/ai/memory/MemoryModuleType.java
+index 2be1f8d22a3957302572817ff4451db08407cc5d..d6f92f33f5c501ccdea66ea3a25b498e9a89bcc0 100644
+--- a/net/minecraft/world/entity/ai/memory/MemoryModuleType.java
++++ b/net/minecraft/world/entity/ai/memory/MemoryModuleType.java
+@@ -30,6 +30,10 @@ import net.minecraft.world.level.pathfinder.Path;
+ import net.minecraft.world.phys.Vec3;
+ 
+ public class MemoryModuleType<U> {
++    // Paper start - find memories without hashing
++    private static final java.util.concurrent.atomic.AtomicInteger NEXT_INDEX = new java.util.concurrent.atomic.AtomicInteger(); // before the types, which use it
++    public final int memoryIndex = NEXT_INDEX.getAndIncrement(); // different for each type
++    // Paper end - find memories without hashing
+     public static final MemoryModuleType<Void> DUMMY = register("dummy");
+     public static final MemoryModuleType<GlobalPos> HOME = register("home", GlobalPos.CODEC);
+     public static final MemoryModuleType<GlobalPos> JOB_SITE = register("job_site", GlobalPos.CODEC);
 diff --git a/net/minecraft/world/entity/ai/sensing/NearestLivingEntitySensor.java b/net/minecraft/world/entity/ai/sensing/NearestLivingEntitySensor.java
 index 3578ece216827fd5d8c1206c689fc608e97b50df..2e1a03ed26f09311f8dcf58d498d4936145b949a 100644
 --- a/net/minecraft/world/entity/ai/sensing/NearestLivingEntitySensor.java
@@ -2908,7 +3159,7 @@ index 2a4c928281c7e455d6f210aeb599881855d328f8..aec56cc931ae3857a4de552566b92f91
          }
  
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index ab49bb83b51a3ac210f4c51ec48c11036912149e..34cb654476da20eb2ed358312f68afe68e73927a 100644
+index ab49bb83b51a3ac210f4c51ec48c11036912149e..a1758c0b4162723110d2d8f538400be0a3534aff 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
 @@ -93,6 +93,7 @@ import org.jspecify.annotations.Nullable;
@@ -3107,7 +3358,7 @@ index ab49bb83b51a3ac210f4c51ec48c11036912149e..34cb654476da20eb2ed358312f68afe6
 +                synchronized (this.regionLock) {
 +                    toRemove.add(ticker);
 +                }
-+            } else if (this.shouldTickBlocksAt(ticker.getPos())) {
++            } else if (this.shouldTickBlocksAt(ticker.chunkKey())) {
 +                ticker.tick();
 +            }
 +        }, this.blockEntityLimiter);
@@ -3117,7 +3368,7 @@ index ab49bb83b51a3ac210f4c51ec48c11036912149e..34cb654476da20eb2ed358312f68afe6
      public void tickBlockEntities() {
          this.tickingBlockEntities = true;
          if (!this.pendingBlockEntityTickers.isEmpty()) {
-@@ -1499,6 +1594,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1499,12 +1594,13 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
          // Paper start - Fix MC-117075 use removeAll
          final it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<@Nullable TickingBlockEntity> toRemove = new it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<>();
          toRemove.add(null);
@@ -3125,6 +3376,13 @@ index ab49bb83b51a3ac210f4c51ec48c11036912149e..34cb654476da20eb2ed358312f68afe6
          for (int tickerIndex = 0; tickerIndex < this.blockEntityTickers.size(); tickerIndex++) {
              final TickingBlockEntity ticker = this.blockEntityTickers.get(tickerIndex);
          // Paper end - Fix MC-117075 use removeAll
+             if (ticker.isRemoved()) {
+                 toRemove.add(ticker); // Paper - Fix MC-117075 use removeAll
+-            } else if (tickBlockEntities && this.shouldTickBlocksAt(ticker.getPos())) {
++            } else if (tickBlockEntities && this.shouldTickBlocksAt(ticker.chunkKey())) {
+                 ticker.tick();
+                 // Paper start - rewrite chunk system
+                 if ((++tickedEntities & 7) == 0) {
 @@ -1514,7 +1610,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
              }
          }
@@ -3264,8 +3522,21 @@ index a2893f4298af62177fc3621603d465e24fe1e2eb..97ed569b855998f82590b15e95e588af
                  // CraftBukkit start - Ignition by explosion
                  if (!org.bukkit.craftbukkit.event.CraftEventFactory.callBlockIgniteEvent(this.level, pos, this).isCancelled()) {
                      this.level.setBlockAndUpdate(pos, BaseFireBlock.getState(this.level, pos));
+diff --git a/net/minecraft/world/level/block/CropBlock.java b/net/minecraft/world/level/block/CropBlock.java
+index f7d3cfe3439d63665c2050b3e95b39a947a7fb2e..edd2a9ef6872f4c7682a4bfdd6c903b85d59bb47 100644
+--- a/net/minecraft/world/level/block/CropBlock.java
++++ b/net/minecraft/world/level/block/CropBlock.java
+@@ -115,7 +115,7 @@ public class CropBlock extends VegetationBlock implements BonemealableBlock {
+             for (int zz = -1; zz <= 1; zz++) {
+                 float blockSpeed = 0.0F;
+                 BlockState blockState = level.getBlockState(below.offset(xx, 0, zz));
+-                if (blockState.is(BlockTags.GROWS_CROPS)) {
++                if (blockState.isAnyOf(io.papermc.paper.worldthreading.HotTags.GROWS_CROPS)) { // Paper - tags in bits
+                     blockSpeed = 1.0F;
+                     if (blockState.getValueOrElse(FarmlandBlock.MOISTURE, 0) > 0) {
+                         blockSpeed = 3.0F;
 diff --git a/net/minecraft/world/level/block/FarmlandBlock.java b/net/minecraft/world/level/block/FarmlandBlock.java
-index 5437f62ff44d3aa59bfa671dc5aaed14a646a7bc..e589b10bc80b4434da6a114fc20bed31d35b4da4 100644
+index 5437f62ff44d3aa59bfa671dc5aaed14a646a7bc..844a8f7f0e68b9385a7911f0c0a98308cdcdd412 100644
 --- a/net/minecraft/world/level/block/FarmlandBlock.java
 +++ b/net/minecraft/world/level/block/FarmlandBlock.java
 @@ -154,17 +154,25 @@ public class FarmlandBlock extends Block {
@@ -3285,16 +3556,30 @@ index 5437f62ff44d3aa59bfa671dc5aaed14a646a7bc..e589b10bc80b4434da6a114fc20bed31
                      int y = dy + yOff;
 -                    net.minecraft.world.level.chunk.LevelChunk chunk = (net.minecraft.world.level.chunk.LevelChunk)level.getChunk(x >> 4, z >> 4);
                      net.minecraft.world.level.material.FluidState fluid = chunk.getBlockStateFinal(x, y, z).getFluidState();
+-                    if (fluid.is(FluidTags.WATER)) {
 +                    if (fluid == dry) {
 +                        continue;
 +                    }
-                     if (fluid.is(FluidTags.WATER)) {
++                    if (fluid.isAnyOf(io.papermc.paper.worldthreading.HotTags.WATER)) { // Paper - tags in bits
                          return true;
                      }
 +                    dry = fluid;
                  }
              }
          }
+diff --git a/net/minecraft/world/level/block/LiquidBlock.java b/net/minecraft/world/level/block/LiquidBlock.java
+index 68f70d191418a3c0cde55d419aef38c0df27ee69..24bed120e275b37e81209a70e5cd390b172d9fd9 100644
+--- a/net/minecraft/world/level/block/LiquidBlock.java
++++ b/net/minecraft/world/level/block/LiquidBlock.java
+@@ -164,7 +164,7 @@ public class LiquidBlock extends Block implements BucketPickup {
+ 
+     private static boolean isLava(Level level, BlockPos pos) {
+         final FluidState fluidState = level.getFluidIfLoaded(pos);
+-        return fluidState != null && fluidState.is(FluidTags.LAVA);
++        return fluidState != null && fluidState.isAnyOf(io.papermc.paper.worldthreading.HotTags.LAVA); // Paper - tags in bits
+     }
+     // Paper end - Configurable speed for water flowing over lava
+ 
 diff --git a/net/minecraft/world/level/block/MushroomBlock.java b/net/minecraft/world/level/block/MushroomBlock.java
 index c0779cb3c237e4399a53a7e6fc95bb2d88483bca..5e42b08c0cc727d13eae80b08e795188b5dd6e51 100644
 --- a/net/minecraft/world/level/block/MushroomBlock.java
@@ -3719,6 +4004,23 @@ index a1b0168077b83575f16dd377da2e1ba520d3bd19..e432e859f80714ca1223fc7c6c8e8c08
      }
  
      @Override
+diff --git a/net/minecraft/world/level/block/entity/TickingBlockEntity.java b/net/minecraft/world/level/block/entity/TickingBlockEntity.java
+index 28e3b73507b988f7234cbf29c4024c88180d0aef..a24c894aad84df475fb2c6eacc70df54b11238da 100644
+--- a/net/minecraft/world/level/block/entity/TickingBlockEntity.java
++++ b/net/minecraft/world/level/block/entity/TickingBlockEntity.java
+@@ -9,5 +9,12 @@ public interface TickingBlockEntity {
+ 
+     BlockPos getPos();
+ 
++    // Paper start - tick waiting block entities without visiting all of their objects
++    /** The chunk of {@link #getPos()}. */
++    default long chunkKey() {
++        return net.minecraft.world.level.ChunkPos.pack(this.getPos());
++    }
++    // Paper end - tick waiting block entities without visiting all of their objects
++
+     String getType();
+ }
 diff --git a/net/minecraft/world/level/block/grower/TreeGrower.java b/net/minecraft/world/level/block/grower/TreeGrower.java
 index c6ebd031389108a7506232386322ecd706fde84d..0d5bb6c8d3432a4ac631660dac8b7edce50cbcee 100644
 --- a/net/minecraft/world/level/block/grower/TreeGrower.java
@@ -3748,6 +4050,23 @@ index 92afbd653c6aaff973110d24357f68140e75d418..e0c6d93b1c944cf6d41c085fcaa52d18
          for (Direction direction : Direction.values()) {
              if (direction != pushDirection && level.hasSignal(pos.relative(direction), direction)) {
                  return true;
+diff --git a/net/minecraft/world/level/block/state/BlockBehaviour.java b/net/minecraft/world/level/block/state/BlockBehaviour.java
+index 44fcc919a2de54c3ceb0fd0875aadaea083fabad..c1ad78309ad70e8d62247dcded93d58796030220 100644
+--- a/net/minecraft/world/level/block/state/BlockBehaviour.java
++++ b/net/minecraft/world/level/block/state/BlockBehaviour.java
+@@ -697,6 +697,12 @@ public abstract class BlockBehaviour implements FeatureElement {
+             return this.reference.tags();
+         }
+ 
++        // Paper start - tags in bits
++        public final boolean isAnyOf(final int hotTags) {
++            return this.reference.isAnyOf(hotTags);
++        }
++        // Paper end - tags in bits
++
+         @Override
+         public final boolean is(final net.minecraft.tags.TagKey<Block> tag) {
+             return this.reference.is(tag);
 diff --git a/net/minecraft/world/level/border/WorldBorder.java b/net/minecraft/world/level/border/WorldBorder.java
 index a211de15d9a41291f384fc457bcf38146bbd4e42..31d632e4ecaf05d9cb5c195bf8afd56ca9dbee7e 100644
 --- a/net/minecraft/world/level/border/WorldBorder.java
@@ -3772,7 +4091,7 @@ index a211de15d9a41291f384fc457bcf38146bbd4e42..31d632e4ecaf05d9cb5c195bf8afd56c
      // Paper end - Bound treasure maps to world border
  
 diff --git a/net/minecraft/world/level/chunk/LevelChunk.java b/net/minecraft/world/level/chunk/LevelChunk.java
-index 76dae652c910e36c860791a8285bd9fee466d5b9..cacc74ab4b45e40890b2d56d1cd6af7b0cb038e5 100644
+index 76dae652c910e36c860791a8285bd9fee466d5b9..d270e0d383a10fbcd35b6b50f1f01d5e9d7a99e0 100644
 --- a/net/minecraft/world/level/chunk/LevelChunk.java
 +++ b/net/minecraft/world/level/chunk/LevelChunk.java
 @@ -380,6 +380,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
@@ -3783,7 +4102,27 @@ index 76dae652c910e36c860791a8285bd9fee466d5b9..cacc74ab4b45e40890b2d56d1cd6af7b
          if (oldState == state) {
              return null;
          }
-@@ -633,6 +634,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -519,11 +520,17 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+     }
+ 
+     private boolean isTicking(final BlockPos pos) {
+-        return this.level.getWorldBorder().isWithinBounds(pos)
++        // Paper start - tick waiting block entities without visiting all of their objects
++        return this.isTicking(pos.getX(), pos.getZ(), ChunkPos.pack(pos));
++    }
++
++    private boolean isTicking(final int x, final int z, final long chunkKey) {
++        return this.level.getWorldBorder().isWithinBounds(x, z)
+             && (
+                 !(this.level instanceof ServerLevel serverLevel)
+-                    || this.getFullStatus().isOrAfter(FullChunkStatus.BLOCK_TICKING) && serverLevel.areEntitiesLoaded(ChunkPos.pack(pos))
++                    || this.getFullStatus().isOrAfter(FullChunkStatus.BLOCK_TICKING) && serverLevel.areEntitiesLoaded(chunkKey)
+             );
++        // Paper end - tick waiting block entities without visiting all of their objects
+     }
+ 
+     @Override
+@@ -633,6 +640,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
  
      // CraftBukkit start
      public void loadCallback() {
@@ -3791,7 +4130,7 @@ index 76dae652c910e36c860791a8285bd9fee466d5b9..cacc74ab4b45e40890b2d56d1cd6af7b
          if (this.loadedTicketLevel) { LOGGER.error("Double calling chunk load!", new Throwable()); } // Paper
          // Paper start
          this.loadedTicketLevel = true;
-@@ -671,6 +673,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -671,6 +679,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
                  server.getPluginManager().callEvent(new org.bukkit.event.world.ChunkPopulateEvent(bukkitChunk));
              }
          }
@@ -3799,7 +4138,25 @@ index 76dae652c910e36c860791a8285bd9fee466d5b9..cacc74ab4b45e40890b2d56d1cd6af7b
      }
  
      public void unloadCallback() {
-@@ -934,14 +937,17 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -926,6 +935,17 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+         }
+     }
+ 
++    // Paper start - tick waiting block entities without visiting all of their objects
++    private void blockEntityFailed(final BlockPos pos, final Throwable t) {
++        // Paper start - Prevent block entity and entity crashes
++        final String msg = String.format("BlockEntity threw exception at %s:%s,%s,%s", io.papermc.paper.util.MCUtil.getLevelName(this.getLevel()), pos.getX(), pos.getY(), pos.getZ());
++        LevelChunk.LOGGER.error(msg, t);
++        this.level.getCraftServer().getPluginManager().callEvent(new com.destroystokyo.paper.event.server.ServerExceptionEvent(new com.destroystokyo.paper.exception.ServerInternalException(msg, t))); // Paper - ServerExceptionEvent
++        this.removeBlockEntity(pos);
++        // Paper end - Prevent block entity and entity crashes
++    }
++    // Paper end - tick waiting block entities without visiting all of their objects
++
+     private <T extends BlockEntity> TickingBlockEntity createTicker(final T blockEntity, final BlockEntityTicker<T> ticker) {
+         return new LevelChunk.BoundTickingBlockEntity<>(blockEntity, ticker);
+     }
+@@ -934,14 +954,23 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
          private final T blockEntity;
          private final BlockEntityTicker<T> ticker;
          private boolean loggedInvalidBlockState;
@@ -3811,13 +4168,29 @@ index 76dae652c910e36c860791a8285bd9fee466d5b9..cacc74ab4b45e40890b2d56d1cd6af7b
 +            this.foreign = io.papermc.paper.worldthreading.PluginCode.isForeign(blockEntity) || io.papermc.paper.worldthreading.PluginCode.isForeign(ticker); // Paper - world threading
          }
  
++        // Paper start - tick waiting block entities without visiting all of their objects
++        private LevelChunk chunk() {
++            return LevelChunk.this;
++        }
++        // Paper end - tick waiting block entities without visiting all of their objects
++
          @Override
          public void tick() {
 +            final boolean scopedExclusive = this.foreign && io.papermc.paper.worldthreading.WorldTickCoordinator.enterIsolated(); try { // Paper - region threading
              if (!this.blockEntity.isRemoved() && this.blockEntity.hasLevel()) {
                  BlockPos pos = this.blockEntity.getBlockPos();
                  if (LevelChunk.this.isTicking(pos)) {
-@@ -979,6 +985,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -970,15 +999,11 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+ 
+                         profiler.pop();
+                     } catch (Throwable t) {
+-                        // Paper start - Prevent block entity and entity crashes
+-                        final String msg = String.format("BlockEntity threw exception at %s:%s,%s,%s", io.papermc.paper.util.MCUtil.getLevelName(LevelChunk.this.getLevel()), this.getPos().getX(), this.getPos().getY(), this.getPos().getZ());
+-                        LevelChunk.LOGGER.error(msg, t);
+-                        LevelChunk.this.level.getCraftServer().getPluginManager().callEvent(new com.destroystokyo.paper.event.server.ServerExceptionEvent(new com.destroystokyo.paper.exception.ServerInternalException(msg, t))); // Paper - ServerExceptionEvent
+-                        LevelChunk.this.removeBlockEntity(this.getPos());
+-                        // Paper end - Prevent block entity and entity crashes
++                        LevelChunk.this.blockEntityFailed(this.getPos(), t); // Paper - tick waiting block entities without visiting all of their objects - moved
                      }
                  }
              }
@@ -3825,6 +4198,91 @@ index 76dae652c910e36c860791a8285bd9fee466d5b9..cacc74ab4b45e40890b2d56d1cd6af7b
          }
  
          @Override
+@@ -1015,24 +1040,82 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+ 
+     private static class RebindableTickingBlockEntityWrapper implements TickingBlockEntity {
+         private TickingBlockEntity ticker;
++        // Paper start - tick waiting block entities without visiting all of their objects
++        // What is needed to tick the block entity, copied from the ticker and the position, as each further object is likely not in the cache.
++        private @Nullable TickingBlockEntity copied; // the ticker these are from. If it is another one, for example set by a plugin, they are not used
++        private LevelChunk chunk;
++        private BlockEntity blockEntity;
++        private BlockEntityTicker<BlockEntity> blockEntityTicker;
++        private int x;
++        private int y;
++        private int z;
++        private long chunkKey;
+ 
+         private RebindableTickingBlockEntityWrapper(final TickingBlockEntity ticker) {
+-            this.ticker = ticker;
++            this.rebind(ticker);
+         }
+ 
++        @SuppressWarnings("unchecked")
+         private void rebind(final TickingBlockEntity ticker) {
+             this.ticker = ticker;
++            if (ticker instanceof LevelChunk.BoundTickingBlockEntity<?> bound && !bound.foreign) { // code of a plugin is isolated, and may override anything
++                final BlockPos pos = bound.blockEntity.getBlockPos();
++                this.chunk = bound.chunk();
++                this.blockEntity = bound.blockEntity;
++                this.blockEntityTicker = (BlockEntityTicker<BlockEntity>)bound.ticker;
++                this.x = pos.getX();
++                this.y = pos.getY();
++                this.z = pos.getZ();
++                this.chunkKey = ChunkPos.pack(pos);
++                this.copied = ticker;
++            } else {
++                this.copied = null;
++                this.chunk = null;
++                this.blockEntity = null;
++                this.blockEntityTicker = null;
++            }
+         }
+ 
++        /** Does the same as {@link BoundTickingBlockEntity#tick()}, which still handles blocks of the wrong type. */
+         @Override
+         public void tick() {
++            if (this.copied != this.ticker) {
++                this.ticker.tick();
++                return;
++            }
++            final BlockEntity blockEntity = this.blockEntity;
++            final LevelChunk chunk = this.chunk; // ticking can rebind this
++            if (blockEntity.isRemoved() || !blockEntity.hasLevel() || !chunk.isTicking(this.x, this.z, this.chunkKey)) {
++                return;
++            }
++            try {
++                final ProfilerFiller profiler = Profiler.get();
++                profiler.push(this.ticker::getType);
++                final BlockState blockState = chunk.getBlockStateFinal(this.x, this.y, this.z);
++                if (blockEntity.getType().isValid(blockState)) {
++                    this.blockEntityTicker.tick(chunk.level, blockEntity.getBlockPos(), blockState, blockEntity);
++                    profiler.pop();
++                    return;
++                }
++                profiler.pop();
++            } catch (final Throwable t) {
++                chunk.blockEntityFailed(blockEntity.getBlockPos(), t);
++                return;
++            }
++            this.copied = null; // it also remembers what it logged
+             this.ticker.tick();
+         }
+ 
+         @Override
+         public boolean isRemoved() {
+-            return this.ticker.isRemoved();
++            return this.copied == this.ticker ? this.blockEntity.isRemoved() : this.ticker.isRemoved();
++        }
++
++        @Override
++        public long chunkKey() {
++            return this.copied == this.ticker ? this.chunkKey : ChunkPos.pack(this.getPos());
+         }
++        // Paper end - tick waiting block entities without visiting all of their objects
+ 
+         @Override
+         public BlockPos getPos() {
 diff --git a/net/minecraft/world/level/chunk/LinearPalette.java b/net/minecraft/world/level/chunk/LinearPalette.java
 index 51761bba718b5bc58524454137d7e526c74ce5d3..1f92dae389be324acb901ceb3c843e230a912203 100644
 --- a/net/minecraft/world/level/chunk/LinearPalette.java
@@ -3919,7 +4377,7 @@ index ff9a61db79f8488612f77ceb92226d83cf3ba75e..f3d081c11111d39ed4fd92f4926a4efa
  
      protected int getMaxReferences() {
 diff --git a/net/minecraft/world/level/material/FlowingFluid.java b/net/minecraft/world/level/material/FlowingFluid.java
-index 660a8785fca8dd885318e05cb19255fa493151d0..61e6e4db288e2a96f9d7977f85b8c0ff31db42f9 100644
+index 660a8785fca8dd885318e05cb19255fa493151d0..eb99ef6e22ec9c2670b0e5aa790f3cc2f2bc08ac 100644
 --- a/net/minecraft/world/level/material/FlowingFluid.java
 +++ b/net/minecraft/world/level/material/FlowingFluid.java
 @@ -2,10 +2,6 @@ package net.minecraft.world.level.material;
@@ -4006,6 +4464,15 @@ index 660a8785fca8dd885318e05cb19255fa493151d0..61e6e4db288e2a96f9d7977f85b8c0ff
              BlockPos testPos = pos.relative(direction);
              BlockState testState = level.getBlockStateIfLoaded(testPos); // Paper - Prevent chunk loading from fluid flowing
              if (testState == null) continue; // Paper - Prevent chunk loading from fluid flowing
+@@ -464,7 +474,7 @@ public abstract class FlowingFluid extends Fluid {
+ 
+     private static boolean canHoldAnyFluid(final BlockState state) {
+         Block block = state.getBlock();
+-        return block instanceof LiquidBlockContainer || state.is(BlockTags.WASHED_AWAY_BY_FLUIDS);
++        return block instanceof LiquidBlockContainer || state.isAnyOf(io.papermc.paper.worldthreading.HotTags.WASHED_AWAY_BY_FLUIDS); // Paper - tags in bits
+     }
+ 
+     private static boolean canHoldFluid(final BlockGetter level, final BlockPos pos, final BlockState state, final Fluid newFluid) {
 @@ -561,56 +571,138 @@ public abstract class FlowingFluid extends Fluid {
      }
  
@@ -4172,6 +4639,23 @@ index 660a8785fca8dd885318e05cb19255fa493151d0..61e6e4db288e2a96f9d7977f85b8c0ff
 +        // Paper end - arrays instead of hash maps
      }
  }
+diff --git a/net/minecraft/world/level/material/FluidState.java b/net/minecraft/world/level/material/FluidState.java
+index 385408597bff901e8017dd224a34e016dfd16488..fc23081473c3a955207c152aa7cdd2ddfb60ebd7 100644
+--- a/net/minecraft/world/level/material/FluidState.java
++++ b/net/minecraft/world/level/material/FluidState.java
+@@ -160,6 +160,12 @@ public final class FluidState extends StateHolder<Fluid, FluidState> implements
+         return this.reference.tags();
+     }
+ 
++    // Paper start - tags in bits
++    public final boolean isAnyOf(final int hotTags) {
++        return this.reference.isAnyOf(hotTags);
++    }
++    // Paper end - tags in bits
++
+     @Override
+     public final boolean is(final net.minecraft.tags.TagKey<Fluid> tag) {
+         return this.reference.is(tag);
 diff --git a/net/minecraft/world/level/pathfinder/PathTypeCache.java b/net/minecraft/world/level/pathfinder/PathTypeCache.java
 index 1a50ec0d56bb4b9c3b0958a0281028c8eff1000c..05ae5af0f3926f4efb3d661cf7cd53ae83657d22 100644
 --- a/net/minecraft/world/level/pathfinder/PathTypeCache.java
@@ -4221,6 +4705,35 @@ index 1a50ec0d56bb4b9c3b0958a0281028c8eff1000c..05ae5af0f3926f4efb3d661cf7cd53ae
      }
  
      private static int index(final long pos) {
+diff --git a/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java b/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
+index 7beeebdf6ddef8114ff8f56f438776c4daf1aa3e..25e6358fae445f0a4cba281d715c80983b0bff84 100644
+--- a/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
++++ b/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
+@@ -545,7 +545,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
+ 
+         if (!blockState.is(Blocks.WITHER_ROSE) && !blockState.is(BlockTags.SPELEOTHEMS)) {
+             FluidState fluidState = blockState.getFluidState();
+-            if (fluidState.is(FluidTags.LAVA)) {
++            if (fluidState.isAnyOf(io.papermc.paper.worldthreading.HotTags.LAVA)) { // Paper - tags in bits
+                 return PathType.LAVA;
+             }
+ 
+@@ -568,13 +568,12 @@ public class WalkNodeEvaluator extends NodeEvaluator {
+                     return PathType.LEAVES;
+                 }
+ 
+-                if (!blockState.is(BlockTags.FENCES)
+-                    && !blockState.is(BlockTags.WALLS)
++                if (!blockState.isAnyOf(io.papermc.paper.worldthreading.HotTags.FENCES | io.papermc.paper.worldthreading.HotTags.WALLS) // Paper - tags in bits
+                     && (!(block instanceof FenceGateBlock) || blockState.getValue(FenceGateBlock.OPEN))) {
+                     if (!blockState.isPathfindable(PathComputationType.LAND)) {
+                         return PathType.BLOCKED;
+                     } else {
+-                        return fluidState.is(FluidTags.WATER) ? PathType.WATER : PathType.OPEN;
++                        return fluidState.isAnyOf(io.papermc.paper.worldthreading.HotTags.WATER) ? PathType.WATER : PathType.OPEN; // Paper - tags in bits
+                     }
+                 } else {
+                     return PathType.FENCE;
 diff --git a/net/minecraft/world/level/redstone/CollectingNeighborUpdater.java b/net/minecraft/world/level/redstone/CollectingNeighborUpdater.java
 index 1c7862ae4eaeb4d83e0fb423c86489f534e92be5..44b32b0a385812da9f9a86df6770928b1618b3c2 100644
 --- a/net/minecraft/world/level/redstone/CollectingNeighborUpdater.java

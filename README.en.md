@@ -76,6 +76,8 @@ Apart from splitting the work into regions, the time threads spend waiting for e
 | Zombies | Does not search block by block when there are no turtle eggs nearby at all | Included above |
 | Mobs with complex AI, such as villagers | The list of behaviours, which was three nested maps walked every tick, is now an array. Helps even when mobs are crowded | 19% less for villagers (quick comparison) |
 | Mobs with complex AI, such as villagers | Remembers only the running behaviours, and does not look up every time whether the mob shows as a waypoint | 5 to 7% less for villagers (quick comparison) |
+| Mobs with complex AI, such as villagers | Finds memories by number instead of in a hash map, and checks the conditions and lists of grouped behaviours in arrays | With the block tags below, about 7% less for spread-out villagers and 2% for crowded ones (quick comparison) |
+| All mobs, water, crops | Keeps the block tags asked for most, such as fences and water, as bits. They change along with the tags on `/reload` | Included above. About 4% less for crops and grass (quick comparison); water is within the measuring error |
 | Water, lava | The hash maps used to find the flow direction are now small arrays | 30% less for water (quick comparison) |
 | Water, lava | Finds slopes by visiting each block once, nearest first, instead of following every path | 50% less for water (quick comparison), 8.3 → 5.2 ms at 20 TPS |
 | Crops, grass | Does not repeat the same lookups when searching for water near farmland and for dirt under grass | 9% less (quick comparison) |
@@ -85,6 +87,7 @@ Apart from splitting the work into regions, the time threads spend waiting for e
 | Hoppers | Does not look up the state of the same chunk again for each hopper | About 4% less (about the size of the measuring error) |
 | Hoppers | Fewer chunk checks while waiting, and fewer checks for full slots | 7% less (quick comparison) |
 | Hoppers | A lighter search for comparators each time an item moves | 9% less (quick comparison), no visible difference at 20 TPS |
+| Hoppers | Goes through fewer objects to check a waiting hopper | About 10% less (quick comparison) |
 | Plugins that receive many events | When waiting for its turn to run an event, a thread waits very briefly (up to 3 microseconds) before going to sleep | With Kite scripts, 18% less for pistons (quick comparison), 11.1 → 8.8 ms for redstone |
 
 Skript does not gain much from this. With scripts that listen to every block event, more than half of the time goes into Skript running the scripts, and events have to run one at a time.
@@ -230,8 +233,8 @@ Kite was also compared with Folia. With scripts that listen to every event, Foli
 
 | Checked | Result |
 |---|---|
-| Whole server test suite | 0 of 10,366 failed (22 skipped) |
-| Threading tests | 96 passed |
+| Whole server test suite | 0 of 10,378 failed (22 skipped) |
+| Threading tests | 108 passed |
 | Duplicated or lost entities, overlapping events and missing scoreboard updates during benchmarks | 0 |
 | Block results (hoppers, redstone, pistons, water) | Same as the original |
 | Lighting error that the original Paper also has (`MissingPaletteEntryException`) | Fixed. Servers that logged it went from 3 of 6 to 0 of 6 |
