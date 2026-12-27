@@ -97,8 +97,12 @@ public final class WorldTickCoordinator {
     private static final int[] DEPTH = new int[96];
     private static final int D = 48;
     private static volatile boolean exclusive; // only written by the owner, and never true without one
-    /** How long to look for a change before sleeping, as most sections are far shorter than waking up a thread takes. */
-    private static final long SPIN_NANOS = PROCESSORS > THREADS ? 20_000L : 0L;
+    /**
+     * How long to look for a change before sleeping, as most sections are far shorter than waking up a thread takes. Also if
+     * there is a thread for each processor: without this, mobs in many places took twice as long. Only with more threads
+     * than that, one which looks for a change may keep the one it waits for from running.
+     */
+    private static final long SPIN_NANOS = Math.max(0L, Long.getLong("paper.world-threading.spin-nanos", PROCESSORS >= THREADS ? 20_000L : 0L));
     private static final long BRIEF_SPIN_NANOS = Math.max(0L, Long.getLong("paper.world-threading.brief-spin-nanos", 3000L));
     // all written under MONITOR
     /** Threads which are inside a world tick and not parked. */
