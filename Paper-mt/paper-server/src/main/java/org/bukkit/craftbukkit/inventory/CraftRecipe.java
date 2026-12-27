@@ -54,7 +54,10 @@ public interface CraftRecipe extends Recipe {
             stack = Ingredient.of(PaperRegistrySets.convertToNms(Registries.ITEM, Conversions.global().lookup(), itemTypeChoice.itemTypes()));
         } else if (bukkit instanceof final RecipeChoice.PredicateChoice predicateChoice) {
             stack = Ingredient.ofStacks(Collections.singletonList(CraftItemStack.asNMSCopy(predicateChoice.getItemStack())));
-            stack.stackPredicate = nmsStack -> predicateChoice.test(CraftItemStack.asBukkitCopy(nmsStack));
+            // Paper start - world threading - regions look for recipes at the same time
+            final Object code = predicateChoice instanceof final org.bukkit.inventory.PredicateRecipeChoiceImpl choice ? choice.stackPredicate() : predicateChoice;
+            stack.stackPredicate = nmsStack -> io.papermc.paper.worldthreading.WorldTickCoordinator.testPluginCode(code, () -> predicateChoice.test(CraftItemStack.asBukkitCopy(nmsStack)));
+            // Paper end - world threading
         } else if (bukkit instanceof RecipeChoice.MaterialChoice) {
             stack = Ingredient.of(((RecipeChoice.MaterialChoice) bukkit).getChoices().stream().map(CraftItemType::bukkitToMinecraft));
         } else if (bukkit instanceof RecipeChoice.ExactChoice) {

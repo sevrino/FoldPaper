@@ -5,7 +5,8 @@ import java.util.function.Predicate;
 import org.jspecify.annotations.NullMarked;
 
 @NullMarked
-record PredicateRecipeChoiceImpl(Predicate<? super ItemStack> stackPredicate, ItemStack exampleStack) implements RecipeChoice.PredicateChoice {
+@org.jetbrains.annotations.ApiStatus.Internal // Paper - world threading - public for the server, which has to know whose code the predicate is
+public record PredicateRecipeChoiceImpl(Predicate<? super ItemStack> stackPredicate, ItemStack exampleStack) implements RecipeChoice.PredicateChoice {
 
     public PredicateRecipeChoiceImpl {
         Preconditions.checkArgument(stackPredicate != null, "The item predicate cannot be null");
@@ -20,10 +21,10 @@ record PredicateRecipeChoiceImpl(Predicate<? super ItemStack> stackPredicate, It
         return this.exampleStack.clone();
     }
 
-    @SuppressWarnings({"MethodDoesntCallSuperMethod", "FunctionalExpressionCanBeFolded"})
+    @SuppressWarnings("MethodDoesntCallSuperMethod")
     @Override
     public PredicateRecipeChoiceImpl clone() {
-        return new PredicateRecipeChoiceImpl(this.stackPredicate::test, this.exampleStack);
+        return new PredicateRecipeChoiceImpl(this.stackPredicate, this.exampleStack); // Paper - world threading - keep the predicate itself
     }
 
     @Override
