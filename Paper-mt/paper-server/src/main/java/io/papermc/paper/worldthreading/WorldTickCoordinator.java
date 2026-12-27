@@ -281,11 +281,18 @@ public final class WorldTickCoordinator {
      * does not change. The computation must only read, and must not call back into this class.
      */
     private static final int SHARE_MIN = 512;
+    /** Waking up the other threads takes longer than reading a few fields of 1024 entities, see {@link #canShareReads(int)}. */
+    private static final int SHARE_MIN_READS = 2048;
     private static final int SHARE_BATCH = 64;
 
     /** Whether {@code count} small things are worth being shared between threads with {@link #share(int, java.util.function.IntConsumer)}. */
     public static boolean canShare(final int count) {
         return REGIONS && THREADS > 1 && count >= SHARE_MIN;
+    }
+
+    /** Same, for work which only reads a few fields each and is therefore not worth being shared as early. */
+    public static boolean canShareReads(final int count) {
+        return canShare(count) && count >= SHARE_MIN_READS;
     }
 
     /**
@@ -399,7 +406,7 @@ public final class WorldTickCoordinator {
                 cells[i] = TickRegion.cellOf(root.getBlockX() >> 4, root.getBlockZ() >> 4);
             }
         };
-        if (canShare(count)) {
+        if (canShareReads(count)) {
             share(count, locate);
         } else {
             for (int i = 0; i < count; ++i) {

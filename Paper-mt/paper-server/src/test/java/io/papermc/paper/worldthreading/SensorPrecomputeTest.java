@@ -128,6 +128,21 @@ class SensorPrecomputeTest {
     }
 
     @Test
+    void sameMobsInTheSameOrderAmongMany() {
+        final Entity other = mock(Entity.class, withSettings().stubOnly());
+        final List<Entity> all = new ArrayList<>();
+        for (final Mob mob : this.mobs) { // enough for all threads to look for those which are due
+            all.addAll(java.util.Collections.nCopies(50 + this.random.nextInt(100), other));
+            all.add(mob.entity);
+        }
+        this.mobs.get(7).entity.activatedTick = -1;
+        final List<SensorPrecompute.Scan> scans = SensorPrecompute.run(all);
+        assertNull(this.mobs.get(7).sensor.precomputed);
+        assertTrue(all.size() > 4096);
+        assertEquals(this.mobs.stream().filter(mob -> mob != this.mobs.get(7)).map(mob -> mob.sensor.precomputed).toList(), scans);
+    }
+
+    @Test
     void outdatedResultsAreNotUsed() {
         this.precompute();
         final Mob mob = this.mobs.getFirst();
