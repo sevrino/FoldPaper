@@ -63,6 +63,38 @@ class PluginCodeTest {
     }
 
     @Test
+    void reflectionThroughLibrariesIsIsolated() {
+        for (final String owner : new String[]{"org/apache/commons/lang3/reflect/FieldUtils", "org/apache/commons/lang3/reflect/MethodUtils",
+            "com/google/common/reflect/Invokable", "java/beans/Statement", "java/beans/Expression"}) {
+            assertEquals("test.Main uses " + owner.replace('/', '.'), check(owner, "run"));
+        }
+        for (final String owner : new String[]{"org/apache/commons/lang3/StringUtils", "com/google/common/reflect/TypeToken", "java/beans/PropertyChangeSupport"}) {
+            assertEquals("", check(owner, "run"), owner);
+        }
+    }
+
+    @Test
+    void allVersionsOfAClassAreChecked(@org.junit.jupiter.api.io.TempDir final java.nio.file.Path directory) throws Exception {
+        final byte[] harmless = calling("test/Main", "java/lang/Object", "java/util/List", "of");
+        final byte[] internal = calling("test/Main", "java/lang/Object", "net/minecraft/server/level/ServerLevel", "run");
+        for (int bad = 0; bad < 3; ++bad) {
+            final java.nio.file.Path file = directory.resolve(bad + ".jar");
+            try (final java.util.jar.JarOutputStream jar = new java.util.jar.JarOutputStream(java.nio.file.Files.newOutputStream(file))) {
+                final String[] names = {"test/Main.class", "META-INF/versions/17/test/Main.class", "META-INF/versions/21/test/Main.class"};
+                for (int i = 0; i < names.length; ++i) {
+                    jar.putNextEntry(new java.util.jar.JarEntry(names[i]));
+                    jar.write(i == bad ? internal : harmless);
+                    jar.closeEntry();
+                }
+            }
+            final Map<String, byte[]> classes = PluginCode.readClasses(file.toFile());
+            assertEquals(3, classes.size());
+            assertTrue(classes.containsKey("test/Main"));
+            assertTrue(PluginCode.check(classes).endsWith("uses net.minecraft.server.level.ServerLevel"), "version " + bad);
+        }
+    }
+
+    @Test
     void lambdasAreNotReflection() throws Exception {
         final String name = PluginCodeTest.class.getName().replace('.', '/') + "$Lambda";
         try (final java.io.InputStream in = PluginCodeTest.class.getClassLoader().getResourceAsStream(name + ".class")) {

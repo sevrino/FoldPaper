@@ -280,10 +280,7 @@ public final class WorldTickCoordinator {
         }
     }
 
-    /**
-     * Computes something for every index on several threads, while the world ticked by the current thread
-     * does not change. The computation must only read, and must not call back into this class.
-     */
+    /** Fewer things than this are done faster by one thread, see {@link #canShare(int)}. */
     private static final int SHARE_MIN = 512;
     /** Waking up the other threads takes longer than reading a few fields of 1024 entities, see {@link #canShareReads(int)}. */
     private static final int SHARE_MIN_READS = 2048;
@@ -316,6 +313,10 @@ public final class WorldTickCoordinator {
         });
     }
 
+    /**
+     * Computes something for every index on several threads, while the world ticked by the current thread
+     * does not change. The computation must only read, and must not call back into this class.
+     */
     static void runReadOnly(final int count, final AtomicInteger next, final java.util.function.IntConsumer compute) {
         final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(count);
         final ConcurrentLinkedQueue<Throwable> failures = new ConcurrentLinkedQueue<>();

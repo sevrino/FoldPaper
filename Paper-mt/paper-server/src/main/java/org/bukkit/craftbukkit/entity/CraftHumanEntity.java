@@ -91,7 +91,15 @@ public class CraftHumanEntity extends CraftLivingEntity implements HumanEntity {
         super(server, entity);
         this.mode = server.getDefaultGameMode();
         this.inventory = new CraftInventoryPlayer(entity.getInventory());
-        this.enderChest = new CraftInventory(entity.getEnderChestInventory());
+        // Paper start - world threading - plugins get and keep this without going through the player
+        this.enderChest = new CraftInventory(entity.getEnderChestInventory()) {
+            @Override
+            public net.minecraft.world.Container getInventory() {
+                CraftHumanEntity.this.accessEntity();
+                return super.getInventory();
+            }
+        };
+        // Paper end - world threading
     }
 
     @Override

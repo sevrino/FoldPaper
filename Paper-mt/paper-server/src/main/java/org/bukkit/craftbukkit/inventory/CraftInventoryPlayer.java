@@ -20,7 +20,11 @@ public class CraftInventoryPlayer extends CraftInventory implements org.bukkit.i
 
     @Override
     public Inventory getInventory() {
-        return (Inventory) this.inventory;
+        // Paper start - world threading - plugins get and keep this without going through the player
+        final Inventory inventory = (Inventory) this.inventory;
+        io.papermc.paper.worldthreading.WorldTickCoordinator.ensureEntityAccess(inventory.player);
+        return inventory;
+        // Paper end - world threading
     }
 
     @Override

@@ -42,7 +42,15 @@ public final class PluginCode {
     private static final Set<String> REFLECTION = Set.of(
         "java/lang/reflect/Method", "java/lang/reflect/Field", "java/lang/reflect/Constructor", "java/lang/reflect/AccessibleObject",
         "java/lang/reflect/Executable", "java/lang/reflect/Proxy", "java/lang/invoke/MethodHandle", "java/lang/invoke/VarHandle",
-        "java/net/URLClassLoader", "java/util/ServiceLoader"
+        "java/net/URLClassLoader", "java/util/ServiceLoader",
+        "java/beans/Expression", "java/beans/Statement", "java/beans/EventHandler", "java/beans/XMLDecoder",
+        "com/google/common/reflect/Invokable", "com/google/common/reflect/Reflection",
+        "org/codehaus/plexus/util/ReflectionUtils", "org/apache/logging/log4j/core/util/ReflectionUtil"
+    );
+    /** Packages of libraries of the server which do reflection for their callers. */
+    private static final List<String> REFLECTION_PACKAGES = List.of(
+        "org/apache/commons/lang3/reflect/", "org/apache/commons/lang/reflect/", "io/netty/util/internal/",
+        "org/codehaus/plexus/util/reflection/", "org/codehaus/plexus/util/introspection/", "org/codehaus/plexus/interpolation/reflection/"
     );
 
     /** Why a plugin is isolated, or an empty string. Values must not refer to the loader. */
@@ -235,13 +243,18 @@ public final class PluginCode {
         }
     }
 
-    private static Map<String, byte[]> readClasses(final File file) throws IOException {
+    /** Classes which exist once more for newer versions of Java are all returned, as each of them could be the one which is used. */
+    static Map<String, byte[]> readClasses(final File file) throws IOException {
         final Map<String, byte[]> classes = new HashMap<>();
         try (final java.util.jar.JarFile jar = new java.util.jar.JarFile(file)) {
             for (final java.util.jar.JarEntry entry : Collections.list(jar.entries())) {
                 if (entry.getName().endsWith(".class")) {
                     try (final java.io.InputStream in = jar.getInputStream(entry)) {
-                        classes.put(entry.getName().replaceFirst("^META-INF/versions/\\d+/", "").replaceFirst("\\.class$", ""), in.readAllBytes());
+                        final String name = entry.getName().replaceFirst("^META-INF/versions/\\d+/", "").replaceFirst("\\.class$", "");
+                        final byte[] bytes = in.readAllBytes();
+                        if (classes.putIfAbsent(name, bytes) != null) {
+                            classes.put(name + " (" + entry.getName() + ")", bytes);
+                        }
                     }
                 }
             }
@@ -294,7 +307,7 @@ public final class PluginCode {
     }
 
     private static boolean isHarmless(final String name) {
-        if (REFLECTION.contains(name) || name.contains("#") || name.startsWith("javax/script/")) {
+        if (REFLECTION.contains(name) || name.contains("#") || name.startsWith("javax/script/") || REFLECTION_PACKAGES.stream().anyMatch(name::startsWith)) {
             return false;
         }
         if (name.startsWith("java/") || name.startsWith("javax/")) {

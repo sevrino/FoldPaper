@@ -259,7 +259,7 @@ public class CraftInventory implements Inventory {
 
     @Override
     public boolean isEmpty() {
-        return this.inventory.isEmpty();
+        return this.getInventory().isEmpty(); // Paper - world threading - checks access
     }
 
     private int firstPartial(ItemStack item) {
