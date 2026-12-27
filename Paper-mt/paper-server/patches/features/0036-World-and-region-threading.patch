@@ -41,6 +41,84 @@ index 259b301b2c8b64cb7974a235afb260e0e991af54..18831f49ce0360b483ce25b5fd249e16
      private Node getOrAddNode(BlockPos pos) {
          // just pass in null, then the state will only be retrieved
          // if there is no node as this position yet
+diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
+index 86cf7bd1d56210b1fdf09a23121020210b571af7..c81a3869c97042424d3b4c6860f5aeaa694a3d1f 100644
+--- a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
++++ b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
+@@ -405,6 +405,7 @@ public final class ChunkEntitySlices {
+ 
+         private E[] storage;
+         private int size;
++        private io.papermc.paper.worldthreading.EntityBounds bounds; // Paper - region threading - bounds of a section in one array, null if this is not the list of all entities
+ 
+         public BasicEntityList() {
+             this(0);
+@@ -438,6 +439,11 @@ public final class ChunkEntitySlices {
+             } else {
+                 this.storage[idx] = entity;
+             }
++            // Paper start - region threading - bounds of a section in one array
++            if (this.bounds != null) {
++                this.bounds.added(entity, idx);
++            }
++            // Paper end - region threading - bounds of a section in one array
+         }
+ 
+         public int indexOf(final E entity) {
+@@ -465,6 +471,11 @@ public final class ChunkEntitySlices {
+             }
+ 
+             storage[size] = null;
++            // Paper start - region threading - bounds of a section in one array
++            if (this.bounds != null) {
++                this.bounds.removed(entity, idx, storage, size);
++            }
++            // Paper end - region threading - bounds of a section in one array
+ 
+             return true;
+         }
+@@ -497,6 +508,11 @@ public final class ChunkEntitySlices {
+ 
+             if (list == null) {
+                 this.entitiesBySection[sectionIndex] = list = new BasicEntityList<>();
++                // Paper start - region threading - bounds of a section in one array
++                if (this == this.slices.allEntities) {
++                    list.bounds = new io.papermc.paper.worldthreading.EntityBounds();
++                }
++                // Paper end - region threading - bounds of a section in one array
+             }
+ 
+             list.add(entity);
+@@ -540,7 +556,14 @@ public final class ChunkEntitySlices {
+ 
+                 final Entity[] storage = list.storage;
+ 
++                final double[] bounds = list.bounds == null ? null : list.bounds.values(); // Paper - region threading - bounds of a section in one array
++
+                 for (int i = 0, len = Math.min(storage.length, list.size()); i < len; ++i) {
++                    // Paper start - region threading - bounds of a section in one array
++                    if (bounds != null && !io.papermc.paper.worldthreading.EntityBounds.mayTouch(bounds, i, box)) {
++                        continue;
++                    }
++                    // Paper end - region threading - bounds of a section in one array
+                     final Entity entity = storage[i];
+ 
+                     if (entity == null || entity == except || !entity.getBoundingBox().intersects(box)) {
+@@ -580,7 +603,14 @@ public final class ChunkEntitySlices {
+ 
+                 final Entity[] storage = list.storage;
+ 
++                final double[] bounds = list.bounds == null ? null : list.bounds.values(); // Paper - region threading - bounds of a section in one array
++
+                 for (int i = 0, len = Math.min(storage.length, list.size()); i < len; ++i) {
++                    // Paper start - region threading - bounds of a section in one array
++                    if (bounds != null && !io.papermc.paper.worldthreading.EntityBounds.mayTouch(bounds, i, box)) {
++                        continue;
++                    }
++                    // Paper end - region threading - bounds of a section in one array
+                     final Entity entity = storage[i];
+ 
+                     if (entity == null || entity == except || !entity.getBoundingBox().intersects(box)) {
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
 index 85c2d2fe2f3606a26e3c67435e90f92b00eff99d..a48980f824dd6a8e29fcf8543e224b27b0771f7d 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
@@ -2161,7 +2239,7 @@ index de58110d3df3c40be44fdae31989deaa0b7d75db..083fe74bde01a464500d0f199e242c2c
  
              Value result = this.computeValueNotPositional();
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 8c1ab6bb8b03ecba4ee26544e583fd391e0c5731..2d8e4ae902c30d144d0f0fc92f4050b515bcb60c 100644
+index 8c1ab6bb8b03ecba4ee26544e583fd391e0c5731..57be2ff1ed33452b72f5f02f8aae2346a266d831 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
 @@ -174,32 +174,7 @@ public abstract class Entity
@@ -2198,7 +2276,18 @@ index 8c1ab6bb8b03ecba4ee26544e583fd391e0c5731..2d8e4ae902c30d144d0f0fc92f4050b5
      // Paper end - Share random for entities to make them more random
      public org.bukkit.event.entity.CreatureSpawnEvent.@Nullable SpawnReason spawnReason; // Paper - Entity#getEntitySpawnReason
  
-@@ -322,6 +297,7 @@ public abstract class Entity
+@@ -280,6 +255,10 @@ public abstract class Entity
+     public float yRotO;
+     public float xRotO;
+     private AABB bb = INITIAL_AABB;
++    // Paper start - region threading - bounds of a section in one array
++    public io.papermc.paper.worldthreading.@Nullable EntityBounds sectionBounds;
++    public int sectionBoundsIndex;
++    // Paper end - region threading - bounds of a section in one array
+     public boolean onGround;
+     public boolean horizontalCollision;
+     public boolean verticalCollision;
+@@ -322,6 +301,7 @@ public abstract class Entity
      protected static final EntityDataAccessor<Pose> DATA_POSE = SynchedEntityData.defineId(Entity.class, EntityDataSerializers.POSE);
      public static final EntityDataAccessor<Integer> DATA_TICKS_FROZEN = SynchedEntityData.defineId(Entity.class, EntityDataSerializers.INT);
      private EntityInLevelCallback levelCallback = EntityInLevelCallback.NULL;
@@ -2206,7 +2295,7 @@ index 8c1ab6bb8b03ecba4ee26544e583fd391e0c5731..2d8e4ae902c30d144d0f0fc92f4050b5
      private final VecDeltaCodec packetPositionCodec = new VecDeltaCodec();
      public boolean needsSync;
      public boolean syncPosition;
-@@ -1561,8 +1537,7 @@ public abstract class Entity
+@@ -1561,8 +1541,7 @@ public abstract class Entity
              }
  
              BlockState belowState = this.level().getBlockState(getOnPos);
@@ -2216,7 +2305,21 @@ index 8c1ab6bb8b03ecba4ee26544e583fd391e0c5731..2d8e4ae902c30d144d0f0fc92f4050b5
                      && !(belowState.getBlock() instanceof FenceGateBlock)
                  ? getOnPos.atY(Mth.floor(this.position.y - offset))
                  : getOnPos;
-@@ -4212,6 +4187,7 @@ public abstract class Entity
+@@ -2648,6 +2627,13 @@ public abstract class Entity
+     }
+     // CraftBukkit end
+ 
++    // Paper start - region threading - check only once whether an entity is pushable
++    /** Same as {@link #canCollideWithBukkit(Entity)} for an entity which is known to be pushable. */
++    public boolean canPushableCollideWith(final Entity entity) {
++        return true;
++    }
++    // Paper end - region threading - check only once whether an entity is pushable
++
+     public void awardKillScore(final Entity victim, final DamageSource killingBlow) {
+         if (victim instanceof ServerPlayer serverPlayer) {
+             CriteriaTriggers.ENTITY_KILLED_PLAYER.trigger(serverPlayer, this, killingBlow);
+@@ -4212,6 +4198,7 @@ public abstract class Entity
      }
  
      public @Nullable Entity teleport(TeleportTransition transition) { // Paper - remove param final
@@ -2224,6 +2327,19 @@ index 8c1ab6bb8b03ecba4ee26544e583fd391e0c5731..2d8e4ae902c30d144d0f0fc92f4050b5
          // Paper start - Fix item duplication and teleport issues
          if ((!this.isAlive() || !this.valid) && (transition.newLevel() != this.level)) {
              LOGGER.warn("Illegal Entity Teleport {} to {}:{}", this, transition.newLevel(), transition.position(), new Throwable());
+@@ -4765,6 +4752,12 @@ public abstract class Entity
+         if (len > 64) maxZ = minZ + 64.0;
+         this.bb = new AABB(minX, minY, minZ, maxX, maxY, maxZ);
+         // CraftBukkit end
++        // Paper start - region threading - bounds of a section in one array
++        final io.papermc.paper.worldthreading.EntityBounds sectionBounds = this.sectionBounds;
++        if (sectionBounds != null) {
++            sectionBounds.set(this.sectionBoundsIndex, this.bb);
++        }
++        // Paper end - region threading - bounds of a section in one array
+     }
+ 
+     public final float getEyeHeight(final Pose pose) {
 diff --git a/net/minecraft/world/entity/EntityReference.java b/net/minecraft/world/entity/EntityReference.java
 index cca73fb6f9d7aed48bdbb340d504a5226fdfca86..a9faf47e6d9fc1e587f3bc79c188d4fa2a4afbed 100644
 --- a/net/minecraft/world/entity/EntityReference.java
@@ -2246,6 +2362,36 @@ index cca73fb6f9d7aed48bdbb340d504a5226fdfca86..a9faf47e6d9fc1e587f3bc79c188d4fa
      }
  
      private @Nullable StoredEntityType resolve(final @Nullable UniquelyIdentifyable entity, final Class<StoredEntityType> clazz) {
+diff --git a/net/minecraft/world/entity/EntitySelector.java b/net/minecraft/world/entity/EntitySelector.java
+index 3ad3a64369b6c4ed3f0243b447f829b8a3042fe5..02d8b02c94b339f8404a5981c06714098e4f730a 100644
+--- a/net/minecraft/world/entity/EntitySelector.java
++++ b/net/minecraft/world/entity/EntitySelector.java
+@@ -43,13 +43,24 @@ public final class EntitySelector {
+     }
+ 
+     public static Predicate<Entity> pushableBy(final Entity entity) {
++        // Paper start - region threading - check only once whether an entity is pushable
++        return pushableBy(entity, false);
++    }
++
++    /** Same, for an entity which is known to be pushable. */
++    public static Predicate<Entity> pushableByPushable(final Entity entity) {
++        return pushableBy(entity, true);
++    }
++
++    private static Predicate<Entity> pushableBy(final Entity entity, final boolean pushable) {
++        // Paper end - region threading - check only once whether an entity is pushable
+         Team ownTeam = entity.getTeam();
+         Team.CollisionRule ownCollisionRule = ownTeam == null ? Team.CollisionRule.ALWAYS : ownTeam.getCollisionRule();
+         return ownCollisionRule == Team.CollisionRule.NEVER
+             ? Predicates.alwaysFalse()
+             : NO_SPECTATORS.and(
+                 input -> {
+-                    if (!input.isPushable() || !input.canCollideWithBukkit(entity) || !entity.canCollideWithBukkit(input)) { // CraftBukkit - collidable API // Paper - Climbing should not bypass cramming gamerule
++                    if (!input.isPushable() || !input.canPushableCollideWith(entity) || !(pushable ? entity.canPushableCollideWith(input) : entity.canCollideWithBukkit(input))) { // Paper - region threading - check only once whether an entity is pushable // CraftBukkit - collidable API // Paper - Climbing should not bypass cramming gamerule
+                         return false;
+                     }
+ 
 diff --git a/net/minecraft/world/entity/InsideBlockEffectApplier.java b/net/minecraft/world/entity/InsideBlockEffectApplier.java
 index c2f124383be06ae777c1ee7f0820c959c8359f87..5d8c337ca63df3f432cda14b17103d8c1076d671 100644
 --- a/net/minecraft/world/entity/InsideBlockEffectApplier.java
@@ -2304,7 +2450,7 @@ index 107d81bd60c5129ffb2f651df8f7fdb84f5dccef..ba525c1be2280d655bbd46b8616230e6
                  // Paper start - Expand EntityUnleashEvent
                  final org.bukkit.event.entity.EntityUnleashEvent event = new org.bukkit.event.entity.EntityUnleashEvent(
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index a6033a07a90b4a2e95f66f18a64408cb89ec9402..337b5a27de3048629c299e107ba2ecaafe43a2c8 100644
+index a6033a07a90b4a2e95f66f18a64408cb89ec9402..f7a77f2215302157bde8471d3037e3646e0f195e 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
 @@ -1455,6 +1455,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
@@ -2348,7 +2494,33 @@ index a6033a07a90b4a2e95f66f18a64408cb89ec9402..337b5a27de3048629c299e107ba2ecaa
                  this.lastClimbablePos = Optional.of(ladderCheckPos);
                  return true;
              } else if (state.getBlock() instanceof TrapDoorBlock && this.trapdoorUsableAsLadder(ladderCheckPos, state)) {
-@@ -4966,7 +4970,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -3922,7 +3926,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+             return;
+         }
+         // Paper end - don't run getEntities if we're not going to use its result
+-        List<Entity> pushableEntities = this.level().getPushableEntities(this, this.getBoundingBox());
++        List<Entity> pushableEntities = io.papermc.paper.worldthreading.PushedEntities.find(this, this.numCollisions, maxCramming, this.level().paperConfig().collisions.maxEntityCollisions); // Paper - region threading - don't check entities which make no difference
+         if (!pushableEntities.isEmpty()) {
+             if (this.level() instanceof ServerLevel serverLevel) {
+                 // Paper - don't run getEntities if we're not going to use its result; moved up
+@@ -4111,8 +4115,15 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+     // CraftBukkit start - collidable API
+     @Override
+     public boolean canCollideWithBukkit(Entity entity) {
+-        return this.isPushable() && this.collides != this.collidableExemptions.contains(entity.getUUID());
++        return this.isPushable() && this.canPushableCollideWith(entity); // Paper - region threading - check only once whether an entity is pushable
+     }
++
++    // Paper start - region threading - check only once whether an entity is pushable
++    @Override
++    public boolean canPushableCollideWith(final Entity entity) {
++        return this.collides != (!this.collidableExemptions.isEmpty() && this.collidableExemptions.contains(entity.getUUID()));
++    }
++    // Paper end - region threading - check only once whether an entity is pushable
+     // CraftBukkit end
+ 
+     @Override
+@@ -4966,7 +4977,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
  
      @Override
      public boolean isTransmittingWaypoint() {
