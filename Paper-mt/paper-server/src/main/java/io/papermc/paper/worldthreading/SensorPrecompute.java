@@ -117,19 +117,43 @@ public final class SensorPrecompute {
         }
     }
 
+    private static @Nullable NearestLivingEntitySensor<?> dueSensor(final Entity entity) {
+        if (!(entity instanceof final LivingEntity body) || body.isRemoved()
+            || !(body.defaultActivationState || body.activatedTick >= MinecraftServer.currentTick)) {
+            return null;
+        }
+        final NearestLivingEntitySensor<?> sensor = body.getBrain().nearestLivingEntitySensor();
+        return sensor != null && sensor.isDue() ? sensor : null;
+    }
+
+    private static void addDue(final Entity entity, final List<Scan> pending) {
+        final NearestLivingEntitySensor<?> sensor = dueSensor(entity);
+        if (sensor != null) {
+            final Scan scan = new Scan((LivingEntity)entity, sensor);
+            sensor.precomputed = scan;
+            pending.add(scan);
+        }
+    }
+
     /** Must be called by the thread ticking the world, right before ticking {@code entities}. @return what must be given to {@link #clear} after it */
-    public static List<Scan> run(final Iterable<Entity> entities) {
+    public static List<Scan> run(final List<Entity> entities) {
+        final int count = entities.size();
         final List<Scan> pending = new ArrayList<>();
-        for (final Entity entity : entities) {
-            if (!(entity instanceof LivingEntity body) || body.isRemoved()
-                || !(body.defaultActivationState || body.activatedTick >= MinecraftServer.currentTick)) {
-                continue;
+        if (WorldTickCoordinator.canShareReads(count)) {
+            // nearly all are not due, but finding out means loading each of them from memory
+            final boolean[] due = new boolean[count];
+            WorldTickCoordinator.share(count, i -> {
+                final Entity entity = entities.get(i);
+                due[i] = PluginCode.isForeign(entity) || dueSensor(entity) != null;
+            });
+            for (int i = 0; i < count; ++i) {
+                if (due[i]) {
+                    addDue(entities.get(i), pending);
+                }
             }
-            final NearestLivingEntitySensor<?> sensor = body.getBrain().nearestLivingEntitySensor();
-            if (sensor != null && sensor.isDue()) {
-                final Scan scan = new Scan(body, sensor);
-                sensor.precomputed = scan;
-                pending.add(scan);
+        } else {
+            for (int i = 0; i < count; ++i) {
+                addDue(entities.get(i), pending);
             }
         }
         if (pending.size() < MIN_SCANS) {
