@@ -2432,14 +2432,14 @@ index 98034a4c96bf2972316078d3b3a49140921aab50..54a30b97ab562e3274d0b44ebea8a73a
                  // Paper start - Expand EntityUnleashEvent
                  final org.bukkit.event.entity.EntityUnleashEvent event = new org.bukkit.event.entity.EntityUnleashEvent(
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 0aabee33497faf8179bfa0f79a52e017ccd2eb5c..e99db48965edf1b6b3a9acaaddd9147c34d07a6e 100644
+index 0aabee33497faf8179bfa0f79a52e017ccd2eb5c..a9584ef43d1f4f67d4db74d2a44e618d7008a767 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
 @@ -1440,6 +1440,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
  
      @Override
      public boolean hurtServer(final ServerLevel level, final DamageSource source, float damage) {
-+        final boolean scopedExclusive = io.papermc.paper.worldthreading.WorldTickCoordinator.enterScopedExclusive(this.level()); try { // Paper - region threading
++        final boolean scopedExclusive = io.papermc.paper.worldthreading.WorldTickCoordinator.enterDamage(this, source); try { // Paper - region threading
          if (this.isInvulnerableTo(level, source)) {
              return false;
          }
@@ -4705,10 +4705,42 @@ index a2893f4298af62177fc3621603d465e24fe1e2eb..97ed569b855998f82590b15e95e588af
                  if (!org.bukkit.craftbukkit.event.CraftEventFactory.callBlockIgniteEvent(this.level, pos, this).isCancelled()) {
                      this.level.setBlockAndUpdate(pos, BaseFireBlock.getState(this.level, pos));
 diff --git a/net/minecraft/world/level/block/CropBlock.java b/net/minecraft/world/level/block/CropBlock.java
-index f7d3cfe3439d63665c2050b3e95b39a947a7fb2e..edd2a9ef6872f4c7682a4bfdd6c903b85d59bb47 100644
+index f7d3cfe3439d63665c2050b3e95b39a947a7fb2e..a8c2941a9004714f969d757aaf36b3d67a904a54 100644
 --- a/net/minecraft/world/level/block/CropBlock.java
 +++ b/net/minecraft/world/level/block/CropBlock.java
-@@ -115,7 +115,7 @@ public class CropBlock extends VegetationBlock implements BonemealableBlock {
+@@ -73,7 +73,6 @@ public class CropBlock extends VegetationBlock implements BonemealableBlock {
+         if (level.getRawBrightness(pos, 0) >= 9) {
+             int age = this.getAge(state);
+             if (age < this.getMaxAge()) {
+-                float growthSpeed = getGrowthSpeed(this, level, pos);
+                 // Spigot start
+                 int modifier = 100;
+                 if (this == Blocks.BEETROOTS) {
+@@ -90,7 +89,8 @@ public class CropBlock extends VegetationBlock implements BonemealableBlock {
+                     modifier = level.spigotConfig.wheatModifier;
+                 }
+ 
+-                if (random.nextFloat() < (modifier / (100.0F * (Math.floor((25.0F / growthSpeed) + 1))))) { // Spigot - SPIGOT-7159: Better modifier resolution
++                final float roll = random.nextFloat(); // Paper - only look at the blocks around if it can make a difference
++                if (mayGrow(roll, modifier) && roll < (modifier / (100.0F * (Math.floor((25.0F / getGrowthSpeed(this, level, pos)) + 1))))) { // Spigot - SPIGOT-7159: Better modifier resolution
+                     // Spigot end
+                     org.bukkit.craftbukkit.event.CraftEventFactory.handleBlockGrowEvent(level, pos, this.getStateForAge(age + 1), Block.UPDATE_CLIENTS); // CraftBukkit
+                 }
+@@ -107,6 +107,13 @@ public class CropBlock extends VegetationBlock implements BonemealableBlock {
+         return Mth.nextInt(level.getRandom(), 2, 5);
+     }
+ 
++    // Paper start - only look at the blocks around if it can make a difference
++    /** @return false if a crop does not grow with {@code roll}, however good the blocks around it are */
++    protected static boolean mayGrow(final float roll, final int modifier) {
++        return roll < modifier / 300.0; // the best speed is 10: 1, 3 for the block below and 3 / 4 for each of the 8 around it
++    }
++    // Paper end - only look at the blocks around if it can make a difference
++
+     protected static float getGrowthSpeed(final Block type, final BlockGetter level, final BlockPos pos) {
+         float speed = 1.0F;
+         BlockPos below = pos.below();
+@@ -115,7 +122,7 @@ public class CropBlock extends VegetationBlock implements BonemealableBlock {
              for (int zz = -1; zz <= 1; zz++) {
                  float blockSpeed = 0.0F;
                  BlockState blockState = level.getBlockState(below.offset(xx, 0, zz));
@@ -4791,6 +4823,21 @@ index fefb4e7a3bf922be16cf7fb6b70c0689867dd963..94cf0fc9ce16f9c0e525e47555107ddd
                  }
                  return value;
              })
+diff --git a/net/minecraft/world/level/block/PitcherCropBlock.java b/net/minecraft/world/level/block/PitcherCropBlock.java
+index 946816dd8fc145eeb300f6b23a80821e533a05bd..2a4444390267535633e64b3e8c73a130e865243a 100644
+--- a/net/minecraft/world/level/block/PitcherCropBlock.java
++++ b/net/minecraft/world/level/block/PitcherCropBlock.java
+@@ -140,8 +140,8 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
+ 
+     @Override
+     public void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+-        float growthSpeed = CropBlock.getGrowthSpeed(this, level, pos);
+-        boolean shouldProgressGrowth = random.nextFloat() < (level.spigotConfig.pitcherPlantModifier / (100.0F * (Math.floor(25.0F / growthSpeed) + 1))); // Paper - Fix Spigot growth modifiers
++        final float roll = random.nextFloat(); // Paper - only look at the blocks around if it can make a difference
++        boolean shouldProgressGrowth = CropBlock.mayGrow(roll, level.spigotConfig.pitcherPlantModifier) && roll < (level.spigotConfig.pitcherPlantModifier / (100.0F * (Math.floor(25.0F / CropBlock.getGrowthSpeed(this, level, pos)) + 1))); // Paper - Fix Spigot growth modifiers
+         if (shouldProgressGrowth) {
+             this.grow(level, state, pos, 1);
+         }
 diff --git a/net/minecraft/world/level/block/RedstoneTorchBlock.java b/net/minecraft/world/level/block/RedstoneTorchBlock.java
 index e6680b9bfa001e6c00598256f13d4e74b64dc32c..10b4280155c8b52ae51d4e37459f00afefac1fbf 100644
 --- a/net/minecraft/world/level/block/RedstoneTorchBlock.java
@@ -5005,6 +5052,24 @@ index aa5ca5ef216ea08f70629824b87d73b31c1493ce..dd5112dbe20b9df9f43e739948d34d51
          if (!baseBlock.isEmpty()) {
              // Paper start - Perf: optimize dirt and snow spreading
              final net.minecraft.world.level.chunk.ChunkAccess cachedChunk = level.getChunkIfLoaded(pos);
+diff --git a/net/minecraft/world/level/block/StemBlock.java b/net/minecraft/world/level/block/StemBlock.java
+index 45596c309bd6200794fb578e937e2331b7c30a16..27017d55d1b14ec1e9be7ad06a51ab11a9092bfa 100644
+--- a/net/minecraft/world/level/block/StemBlock.java
++++ b/net/minecraft/world/level/block/StemBlock.java
+@@ -64,8 +64,11 @@ public class StemBlock extends VegetationBlock implements BonemealableBlock {
+     @Override
+     protected void randomTick(BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+         if (level.getRawBrightness(pos, 0) >= 9) {
+-            float growthSpeed = CropBlock.getGrowthSpeed(this, level, pos);
+-            if (random.nextFloat() < ((this == Blocks.PUMPKIN_STEM ? level.spigotConfig.pumpkinModifier : level.spigotConfig.melonModifier) / (100.0F * (Math.floor((25.0F / growthSpeed) + 1))))) { // Spigot - SPIGOT-7159: Better modifier resolution
++            // Paper start - only look at the blocks around if it can make a difference
++            final float roll = random.nextFloat();
++            final int modifier = this == Blocks.PUMPKIN_STEM ? level.spigotConfig.pumpkinModifier : level.spigotConfig.melonModifier;
++            // Paper end - only look at the blocks around if it can make a difference
++            if (CropBlock.mayGrow(roll, modifier) && roll < (modifier / (100.0F * (Math.floor((25.0F / CropBlock.getGrowthSpeed(this, level, pos)) + 1))))) { // Spigot - SPIGOT-7159: Better modifier resolution
+                 int age = state.getValue(AGE);
+                 if (age < 7) {
+                     state = state.setValue(AGE, age + 1);
 diff --git a/net/minecraft/world/level/block/entity/BaseContainerBlockEntity.java b/net/minecraft/world/level/block/entity/BaseContainerBlockEntity.java
 index c2f8479eef826efca3ed2993973b2cfc2c51ed00..f03ed6e5169548150f0c1e68ddee0cc9d676bffb 100644
 --- a/net/minecraft/world/level/block/entity/BaseContainerBlockEntity.java

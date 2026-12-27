@@ -228,15 +228,19 @@ public class CraftWorld extends CraftRegionAccessor implements World {
     @Override
     public int getTileEntityCount() {
         // We don't use the full world block entity list, so we must iterate chunks
+        // Paper start - go through the list of ticking chunks instead of copying all chunk holders
         int size = 0;
-        for (ChunkHolder playerchunk : ca.spottedleaf.moonrise.common.PlatformHooks.get().getVisibleChunkHolders(this.getHandle())) {
-            net.minecraft.world.level.chunk.LevelChunk chunk = playerchunk.getTickingChunk();
-            if (chunk == null) {
-                continue;
+        final ca.spottedleaf.moonrise.common.list.ReferenceList<net.minecraft.world.level.chunk.LevelChunk> ticking = this.getHandle().moonrise$getTickingChunks();
+        final int count = ticking.size();
+        final net.minecraft.world.level.chunk.LevelChunk[] chunks = ticking.getRawDataUnchecked();
+        for (int i = 0, len = Math.min(count, chunks.length); i < len; ++i) {
+            final net.minecraft.world.level.chunk.LevelChunk chunk = chunks[i];
+            if (chunk != null) { // if called by another thread
+                size += chunk.blockEntities.size();
             }
-            size += chunk.blockEntities.size();
         }
         return size;
+        // Paper end - go through the list of ticking chunks instead of copying all chunk holders
     }
 
     @Override

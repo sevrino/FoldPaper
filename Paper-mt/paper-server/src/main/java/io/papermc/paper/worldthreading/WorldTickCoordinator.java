@@ -667,6 +667,27 @@ public final class WorldTickCoordinator {
     }
 
     /**
+     * Same, but before damaging {@code entity}. Burning, falling, drowning and the like only change the entity itself, so the
+     * others keep running. Attacks may change the attacker, which may be anywhere, and players have statistics and advancements.
+     * Dying asks for access by itself, and so do listeners of events.
+     */
+    public static boolean enterDamage(final net.minecraft.world.entity.LivingEntity entity, final net.minecraft.world.damagesource.DamageSource source) {
+        if (!isOwnDamage(entity, source)) {
+            return enterScopedExclusive(entity.level());
+        }
+        ensureAccess(entity.level());
+        return false;
+    }
+
+    static boolean isOwnDamage(final net.minecraft.world.entity.LivingEntity entity, final net.minecraft.world.damagesource.DamageSource source) {
+        return source.getEntity() == null && source.getDirectEntity() == null && source.eventEntityDamager() == null
+            && !(entity instanceof net.minecraft.world.entity.player.Player)
+            && !entity.isSleeping() // changes the bed
+            && !PluginCode.isForeign(entity)
+            && ownsEntity(entity);
+    }
+
+    /**
      * Stops all other regions and worlds while code runs which does not ask for access by itself.
      *
      * @return whether {@link #exitScopedExclusive()} must be called
